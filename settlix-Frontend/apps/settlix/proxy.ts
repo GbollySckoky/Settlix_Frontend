@@ -1,6 +1,6 @@
-import { ACCESS_TOKEN_COOKIE } from "./lib/constants/storage";
+import { ACCESS_TOKEN_COOKIE } from "@/lib/constants/storage";
 import { NextRequest, NextResponse } from "next/server";
-import { PublicRoutes } from "./lib/constants/route";
+import { PublicRoutes } from "@/lib/constants/route";
 
 const Proxy = (request: NextRequest) => {
   const { pathname } = request.nextUrl;

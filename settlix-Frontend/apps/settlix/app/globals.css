@@ -1,8 +1,18 @@
 @import "tailwindcss";
 @source "../../../packages/ui/src";
 
+@theme inline {
+  --font-sans: var(--font-inter), sans-serif;
+  --font-heading: var(--font-manrope), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
 @layer base {
-  :root {
+  :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-manrope), sans-serif;
+  }
+  
+  /* :root {
     --background: #ffffff;
     --foreground: #171717;
   }
@@ -12,9 +22,9 @@
       --background: #0a0a0a;
       --foreground: #ededed;
     }
-  }
+  } */
 
-  html,
+  /* html,
   body {
     max-width: 100vw;
     overflow-x: hidden;
@@ -29,9 +39,9 @@
     box-sizing: border-box;
     padding: 0;
     margin: 0;
-  }
+  } */
 
-  a {
+  /* a {
     color: inherit;
     text-decoration: none;
   }
@@ -51,7 +61,7 @@
     .imgDark {
       display: unset;
     }
-  }
+  } */
 }
 
 :root {

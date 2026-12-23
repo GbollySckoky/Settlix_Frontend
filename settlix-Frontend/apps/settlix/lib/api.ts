@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getAccessToken, clearAccessToken } from "./constants/storage";
+import { getAccessToken, clearAccessToken } from "@/lib/constants/storage";
 
 export function createApi() {
   const client = axios.create({
