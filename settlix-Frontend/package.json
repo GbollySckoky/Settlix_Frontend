@@ -1,5 +1,5 @@
 {
-  "name": "my-turborepo",
+  "name": "settlix-Frontend",
   "private": true,
   "scripts": {
     "build": "turbo run build",
