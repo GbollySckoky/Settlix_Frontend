@@ -1,16 +1,7 @@
 import axios from "axios";
-import {
-  getAccessToken as readToken,
-  clearAccessToken,
-} from "../app/constants/storage";
+import { getAccessToken, clearAccessToken } from "./constants/storage";
 
-type ApiOptions = {
-  getAccessToken?: () => string | null | undefined;
-  onUnauthorized?: () => void;
-};
-
-// Create a separate client per server request when using user credentials.
-export function createApi({ getAccessToken, onUnauthorized }: ApiOptions = {}) {
+export function createApi() {
   const client = axios.create({
     baseURL:
       (typeof window === "undefined" && process.env.BASE_URL) ||
@@ -32,15 +23,22 @@ export function createApi({ getAccessToken, onUnauthorized }: ApiOptions = {}) {
     }
 
     if (!config.auth && !config.headers.has("Authorization")) {
-      const token = getAccessToken?.();
+      const token = getAccessToken();
       if (token) config.headers.set("Authorization", `Bearer ${token}`);
     }
     return config;
   });
 
+  // A late 401 from an older session must not clear a newer token.
   client.interceptors.response.use(undefined, (error: unknown) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
-      onUnauthorized?.();
+      const token = getAccessToken();
+      if (
+        token &&
+        error.config?.headers.get("Authorization") === `Bearer ${token}`
+      ) {
+        clearAccessToken();
+      }
     }
     return Promise.reject(error);
   });
@@ -48,21 +46,7 @@ export function createApi({ getAccessToken, onUnauthorized }: ApiOptions = {}) {
   return client;
 }
 
-export const api = createApi({ getAccessToken: readToken });
-
-// A late 401 from an older session must not clear a newer token.
-api.interceptors.response.use(undefined, (error: unknown) => {
-  if (axios.isAxiosError(error) && error.response?.status === 401) {
-    const token = readToken();
-    if (
-      token &&
-      error.config?.headers.get("Authorization") === `Bearer ${token}`
-    ) {
-      clearAccessToken();
-    }
-  }
-  return Promise.reject(error);
-});
+export const api = createApi();
 
 export function getApiErrorMessage(error: unknown): string {
   if (axios.isCancel(error)) return "Request canceled.";
