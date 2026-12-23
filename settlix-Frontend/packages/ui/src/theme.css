@@ -1,0 +1,70 @@
+@theme {
+  --radius-sm: 7px;
+  --radius-md: 9px;
+  --radius-lg: 15px;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter, var(--font-geist-sans)), sans-serif;
+  --font-heading: var(--font-manrope, var(--font-geist-sans)), sans-serif;
+  --font-mono: var(--font-jetbrains-mono, var(--font-geist-mono)), monospace;
+
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--text-secondary);
+}
+
+@layer base {
+  :root {
+    --primary: #674ce8;
+    --primary-light: #a791ff;
+    --primary-dark: #5943bc;
+
+    --background: #f6f7fb;
+    --surface: #ffffff;
+
+    --sidebar: #11162c;
+    --sidebar-hover: #252b44;
+    --sidebar-text: #bbc1d5;
+
+    --text-primary: #171d33;
+    --text-secondary: #69728a;
+
+    --border: #e4e7ef;
+
+    --success: #008661;
+    --success-bg: #e1f8f0;
+
+    --warning: #996008;
+    --warning-bg: #fff3d8;
+
+    --error: #c54254;
+    --error-bg: #ffeaec;
+
+    --foreground: var(--text-primary);
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    @apply font-heading;
+  }
+}
