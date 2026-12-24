@@ -3,11 +3,8 @@ import { getAccessToken, clearAccessToken } from "@/lib/constants/storage";
 
 export function createApi() {
   const client = axios.create({
-    baseURL:
-      (typeof window === "undefined" && process.env.BASE_URL) ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "/api",
-    timeout: 15000,
+    baseURL: "https://settflix.onrender.com/api/v1",
+    // timeout: 15000,
     headers: { Accept: "application/json" },
   });
 

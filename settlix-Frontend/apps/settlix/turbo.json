@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["BASE_URL", "NEXT_PUBLIC_API_URL"]
+    },
+    "dev": {
+      "env": ["BASE_URL", "NEXT_PUBLIC_API_URL"]
+    }
+  }
+}
