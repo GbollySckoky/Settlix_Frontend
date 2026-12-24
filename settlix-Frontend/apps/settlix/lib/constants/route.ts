@@ -4,6 +4,9 @@ export const PublicRoutes = {
 
 
 export const PrivateRoutes = {
-  login: "/auth/login",
+  overview: "/",
+  users: '/users',
+  payments: 'payments',
+  merchants: 'merchants',
 };
 

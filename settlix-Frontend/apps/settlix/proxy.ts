@@ -22,7 +22,7 @@ const Proxy = (request: NextRequest) => {
 
 export const config = {
   matcher: [
-    "/((?!api(?:/|$)|_next(?:/|$)|favicon\\.ico$|sitemap\\.xml$|robots\\.txt$).*)",
+    "/((?!api(?:/|$)|_next(?:/|$)|login-layers[.]svg$|favicon\\.ico$|sitemap\\.xml$|robots\\.txt$).*)",
   ],
 };
 
