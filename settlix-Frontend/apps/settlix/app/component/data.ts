@@ -1,6 +1,9 @@
+import { PrivateRoutes } from "@/lib/constants/route";
+
 type SidebarItem = {
   title: string;
   slug: string;
+  href?: string;
   icon: string;
   count?: number;
 };
@@ -16,17 +19,18 @@ export const sideBarData: { group: string; items: SidebarItem[] }[] = [
       },
       {
         title: "Payments",
-        slug: "payments",
+        slug: "/payments",
         icon: "M3 7h17l-4-4 M21 17H4l4 4",
       },
       {
         title: "Users",
         slug: "users",
+        href: PrivateRoutes.users,
         icon: "M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M18 4q6 3 0 6 M3 20q1-11 16 0",
       },
       {
         title: "Merchants",
-        slug: "merchants",
+        slug: "/merchants",
         icon: "M3 9l9-6 9 6z M6 12v6 M12 12v6 M18 12v6 M3 21h18",
       },
     ],

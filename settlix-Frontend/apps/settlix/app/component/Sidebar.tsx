@@ -39,12 +39,12 @@ export default function Sidebar({
               {group}
             </h2>
             <ul className="space-y-0.75">
-              {items.map(({ title, slug, icon, count }) => {
+              {items.map(({ title, slug, href, icon, count }) => {
                 const active = activeSection === slug;
                 return (
                   <li key={title}>
                     <Link
-                      href={slug ? `/?section=${slug}` : "/"}
+                      href={href ?? (slug ? `/?section=${slug}` : "/")}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex h-10.5 items-center gap-3.25 rounded-[9px] px-3 text-sm font-medium transition-colors hover:bg-(--sidebar-hover) hover:text-white focus-visible:outline-2 focus-visible:outline-white",
