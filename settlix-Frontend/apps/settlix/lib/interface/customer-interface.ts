@@ -1,10 +1,4 @@
-import type { PaginationParams } from "@/lib/interface/pagination-interface";
-
-export interface CustomerParams extends PaginationParams {
-  merchantId?: string;
-  from?: string;
-  to?: string;
-}
+export type { RecordParams as CustomerParams } from "@/lib/interface/pagination-interface";
 
 export interface Customer {
   id: string;
@@ -23,14 +17,6 @@ export interface CustomerTableProps {
   customers: Customer[];
   query: string;
   loading: boolean;
-}
-
-export interface CustomerPaginationProps {
-  page: number;
-  total: number;
-  totalPages: number;
-  limit: number;
-  onPageChange: (page: number) => void;
 }
 
 export interface CustomerErrorProps {
