@@ -1,21 +1,8 @@
-export type Payment = {
-  merchantId: string;
-  createdAt: string;
-  status: string;
-  amount: string;
-  currency: string;
-  paymentGateway: string;
-};
+export type { Payment } from "@/lib/interface/payment-interface";
 export type Check = {
   merchantId: string;
   expectedAmount: string;
   expectedCurrency: string;
-};
-export type Merchant = {
-  id: string;
-  businessName: string;
-  createdById: string;
-  status: string;
 };
 export type Owner = { id: string; firstName: string; lastName: string };
 export type Provider = {

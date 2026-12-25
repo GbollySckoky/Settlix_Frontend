@@ -24,7 +24,7 @@ export default function useOverview(days: number) {
       const { dates, params } = period(days);
       return {
         dates,
-        payments: await ClientHttps.transactions(params, signal),
+        payments: await ClientHttps.allTransactions(params, signal),
       };
     },
   });
@@ -43,7 +43,7 @@ export default function useOverview(days: number) {
   const merchants = useQuery({
     ...options,
     queryKey: ["overview", "merchants"],
-    queryFn: ({ signal }) => ClientHttps.merchants(signal),
+    queryFn: ({ signal }) => ClientHttps.allMerchants(signal),
   });
   const users = useQuery({
     ...options,

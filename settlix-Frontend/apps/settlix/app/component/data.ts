@@ -19,7 +19,8 @@ export const sideBarData: { group: string; items: SidebarItem[] }[] = [
       },
       {
         title: "Payments",
-        slug: "/payments",
+        slug: "payments",
+        href: PrivateRoutes.payments,
         icon: "M3 7h17l-4-4 M21 17H4l4 4",
       },
       {
@@ -30,7 +31,8 @@ export const sideBarData: { group: string; items: SidebarItem[] }[] = [
       },
       {
         title: "Merchants",
-        slug: "/merchants",
+        slug: "merchants",
+        href: PrivateRoutes.merchants,
         icon: "M3 9l9-6 9 6z M6 12v6 M12 12v6 M18 12v6 M3 21h18",
       },
     ],
@@ -51,6 +53,7 @@ export const sideBarData: { group: string; items: SidebarItem[] }[] = [
       {
         title: "Webhooks",
         slug: "webhooks",
+        href: PrivateRoutes.webhooks,
         icon: "M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18",
       },
     ],
@@ -60,7 +63,8 @@ export const sideBarData: { group: string; items: SidebarItem[] }[] = [
     items: [
       {
         title: "Audit log",
-        slug: "audit-log",
+        slug: "audit-logs",
+        href: PrivateRoutes.auditLogs,
         icon: "M3 7h5m4 0h9 M8 5h4v4H8z M3 18h10m4 0h4 M13 16h4v4h-4z",
       },
     ],

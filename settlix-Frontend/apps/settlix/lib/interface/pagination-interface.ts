@@ -12,3 +12,39 @@ export interface PaginatedResponse<T> {
     totalPages: number;
   };
 }
+
+export interface RecordParams extends PaginationParams {
+  merchantId?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface RecordFiltersProps {
+  route: string;
+}
+
+export interface RecordPaginationProps {
+  page: number;
+  total: number;
+  totalPages: number;
+  limit: number;
+  label: string;
+  onPageChange: (page: number) => void;
+}
+
+export interface RecordTableProps {
+  columns: string[];
+  rows: { id: string; cells: import("react").ReactNode[] }[];
+  loading: boolean;
+  error: unknown;
+  retry: () => void;
+}
+
+export interface RecordDetailsProps {
+  title: string;
+  route: string;
+  loading: boolean;
+  error: unknown;
+  retry: () => void;
+  fields: Record<string, string | null>;
+}

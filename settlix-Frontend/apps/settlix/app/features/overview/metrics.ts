@@ -1,7 +1,7 @@
+import type { Merchant } from "@/lib/interface/merchant-interface";
 import type {
   Payment,
   Check,
-  Merchant,
   Owner,
   Summary,
 } from "@/lib/interface/overview-interface";
