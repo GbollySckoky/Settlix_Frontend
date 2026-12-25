@@ -1,9 +1,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
-import { PrivateRoutes } from "@/lib/constants/route";
+import type { RecordFiltersProps } from "@/lib/interface/pagination-interface";
 
 const field =
   "mt-1.5 block h-10 w-full rounded-lg border border-border bg-white px-3 text-sm font-normal text-foreground focus:outline-primary";
-export default function CustomerFilters() {
+export default function RecordFilters({ route }: RecordFiltersProps) {
   const router = useRouter();
   const search = useSearchParams();
   return (
@@ -16,7 +16,7 @@ export default function CustomerFilters() {
         const params = new URLSearchParams();
         for (const [key, value] of values)
           if (String(value).trim()) params.set(key, String(value).trim());
-        router.push(PrivateRoutes.users + (params.size ? "?" + params : ""));
+        router.push(route + (params.size ? "?" + params : ""));
       }}
     >
       <label className="min-w-0 basis-full lg:flex-1">
@@ -60,7 +60,7 @@ export default function CustomerFilters() {
         </button>
         <button
           type="reset"
-          onClick={() => router.push(PrivateRoutes.users)}
+          onClick={() => router.push(route)}
           className="h-10 cursor-pointer px-2 text-sm text-primary"
         >
           Reset
