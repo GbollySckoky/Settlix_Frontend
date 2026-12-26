@@ -2,12 +2,23 @@ import Link from "next/link";
 import { sideBarData } from "@/app/component/data";
 import Logo from "@/lib/constants/logo";
 import { cn } from "@/lib/utils";
+import type { AdminIdentity } from "@/lib/interface/staff-interface";
+import { hasPermission } from "@/lib/constants/permissions";
 
-export default function Sidebar({
-  activeSection = "",
-}: {
+type SidebarProps = {
   activeSection?: string;
-}) {
+  admin?: AdminIdentity;
+};
+
+export default function Sidebar({ activeSection = "", admin }: SidebarProps) {
+  const visibleGroups = sideBarData
+    .map(({ group, items }) => ({
+      group,
+      items: items.filter((item) =>
+        hasPermission(admin?.role, item.permission),
+      ),
+    }))
+    .filter(({ items }) => items.length > 0);
   return (
     <aside className="sticky top-0 h-dvh w-56 shrink-0 overflow-y-auto bg-sidebar px-3.75 py-6 text-primary-foreground">
       <Link
@@ -18,22 +29,8 @@ export default function Sidebar({
         Settlix
       </Link>
 
-      {/* <div className="mt-7.5 flex h-13.75 items-center gap-2.5 rounded-[10px] bg-sidebar-border px-2.75 text-sm font-bold leading-4">
-        <span className="grid size-8.25 place-items-center rounded-[7px] bg-success-bg text-xs text-success">
-          SA
-        </span>
-        <span>
-          Platform
-          <br />
-          admin
-        </span>
-        <span className="ml-auto text-[10px] font-medium tracking-widest text-sidebar-muted">
-          HQ
-        </span>
-      </div> */}
-
       <nav aria-label="Admin" className="mt-7 space-y-7">
-        {sideBarData.map(({ group, items }) => (
+        {visibleGroups.map(({ group, items }) => (
           <div key={group}>
             <h2 className="mb-2 px-3 text-[11px] font-semibold leading-4 tracking-[0.12em] text-sidebar-muted uppercase">
               {group}

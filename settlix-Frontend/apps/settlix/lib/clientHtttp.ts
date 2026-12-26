@@ -20,6 +20,17 @@ import type {
   PaymentAttempt,
   PaymentAttemptParams,
 } from "@/lib/interface/payment-interface";
+import type {
+  LedgerAccount,
+  LedgerEntry,
+  LedgerJournal,
+} from "@/lib/interface/ledger-interface";
+import type {
+  Settlement,
+  SettlementDetails,
+  Refund,
+  RefundDetails,
+} from "@/lib/interface/finance-interface";
 import { api } from "@/lib/api";
 import { ENDPOINTURL } from "@/lib/constants/endpoint";
 import type {
@@ -38,11 +49,14 @@ import type { Login } from "@/lib/interface/login-interface";
 import type {
   Owner,
   Check,
+  PlatformAnalytics,
+  PaymentAnalytics,
   OverviewPeriod,
 } from "@/lib/interface/overview-interface";
 import type {
   Merchant,
   MerchantParams,
+  MerchantUser,
   MerchantMember,
   MerchantTransaction,
   MerchantTransactionParams,
@@ -107,7 +121,97 @@ function transactionParams(filters: PaymentParams) {
   return params;
 }
 
+import type {
+  StaffMember,
+  Invitation,
+  StaffInvite,
+  AcceptInvite,
+  AdminIdentity,
+  StaffRole,
+} from "@/lib/interface/staff-interface";
+
 export const ClientHttps = {
+  analytics: async (signal: AbortSignal) => {
+    const { data } = await api.get<{ data: PlatformAnalytics }>(
+      ENDPOINTURL.analytics,
+      { signal },
+    );
+    return data.data;
+  },
+  paymentAnalytics: async (params: OverviewPeriod, signal: AbortSignal) => {
+    const { data } = await api.get<{ data: PaymentAnalytics[] }>(
+      ENDPOINTURL.paymentAnalytics,
+      { params, signal },
+    );
+    return data.data;
+  },
+  settlements: (filters: RecordParams, signal: AbortSignal) =>
+    getPage<Settlement>(ENDPOINTURL.settlements, recordParams(filters), signal),
+  settlement: async (id: string, signal: AbortSignal) => {
+    const { data } = await api.get<{ data: SettlementDetails }>(
+      ENDPOINTURL.settlement(id),
+      { signal },
+    );
+    return data.data;
+  },
+  refunds: (filters: RecordParams, signal: AbortSignal) =>
+    getPage<Refund>(ENDPOINTURL.refunds, recordParams(filters), signal),
+  refund: async (id: string, signal: AbortSignal) => {
+    const { data } = await api.get<{ data: RefundDetails }>(
+      ENDPOINTURL.refund(id),
+      { signal },
+    );
+    return data.data;
+  },
+  ledgerAccounts: (filters: RecordParams, signal: AbortSignal) =>
+    getPage<LedgerAccount>(
+      ENDPOINTURL.ledgerAccounts,
+      recordParams(filters),
+      signal,
+    ),
+  ledgerEntries: (filters: RecordParams, signal: AbortSignal) =>
+    getPage<LedgerEntry>(
+      ENDPOINTURL.ledgerEntries,
+      recordParams(filters),
+      signal,
+    ),
+  ledgerJournals: (filters: RecordParams, signal: AbortSignal) =>
+    getPage<LedgerJournal>(
+      ENDPOINTURL.ledgerJournals,
+      recordParams(filters),
+      signal,
+    ),
+  me: async (signal: AbortSignal) =>
+    (await api.get<{ data: AdminIdentity }>(ENDPOINTURL.me, { signal })).data
+      .data,
+  staff: (page: number, signal: AbortSignal) =>
+    getPage<StaffMember>(ENDPOINTURL.staff, recordParams({ page }), signal),
+  invitations: (page: number, signal: AbortSignal) =>
+    getPage<Invitation>(
+      ENDPOINTURL.invitations,
+      recordParams({ page }),
+      signal,
+    ),
+  invite: async (body: StaffInvite) => {
+    await api.post(ENDPOINTURL.invite, body);
+  },
+  acceptInvite: async (body: AcceptInvite) => {
+    await api.post(ENDPOINTURL.acceptInvite, body, {
+      headers: { Authorization: false },
+    });
+  },
+  revoke: async (id: string) => {
+    await api.patch(ENDPOINTURL.revokeInvitation(id));
+  },
+  role: async (id: string, role: StaffRole) => {
+    await api.patch(ENDPOINTURL.staffRole(id), { role });
+  },
+  deactivate: async (id: string) => {
+    await api.patch(ENDPOINTURL.deactivateStaff(id));
+  },
+  reactivate: async (id: string) => {
+    await api.patch(ENDPOINTURL.reactivateStaff(id));
+  },
   webhooks: async (
     { state = "failed", page = 1, limit = 20 }: WebhookParams = {},
     signal?: AbortSignal,
@@ -155,6 +259,12 @@ export const ClientHttps = {
       params,
       signal,
     );
+  },
+  paymentAttempts: (filters: PaymentAttemptParams = {}, signal?: AbortSignal) => {
+    const params = recordParams(filters);
+    if (filters.gateway) params.append("gateway", filters.gateway);
+    if (filters.status) params.append("status", filters.status);
+    return getPage<PaymentAttempt>(ENDPOINTURL.paymentAttempts, params, signal);
   },
   allTransactions: (params: OverviewPeriod, signal: AbortSignal) =>
     list<Payment>(ENDPOINTURL.transactions, signal, params),
@@ -241,6 +351,26 @@ export const ClientHttps = {
     const { data } = await api.patch<{ data: MerchantPriority }>(
       ENDPOINTURL.updateMerchantRouting(merchantId, providerId),
       { priority },
+    );
+    return data.data;
+  },
+  user: async (id: string, signal: AbortSignal) => {
+    const { data } = await api.get<{ data: MerchantUser }>(
+      ENDPOINTURL.user(id),
+      { signal },
+    );
+    return data.data;
+  },
+  updateUserStatus: async ({
+    id,
+    isSuspended,
+  }: Pick<MerchantUser, "id" | "isSuspended">) => {
+    const { data } = await api.patch<{
+      data: Pick<MerchantUser, "id" | "isSuspended">;
+    }>(
+      isSuspended
+        ? ENDPOINTURL.suspendUser(id)
+        : ENDPOINTURL.reactivateUser(id),
     );
     return data.data;
   },

@@ -8,7 +8,8 @@ export default function AuditError({ error, retry }: AuditErrorProps) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-4 p-5 text-sm text-destructive"
+      data-request-error=""
+      className="flex flex-col items-center gap-2 text-center p-5 text-sm text-destructive"
     >
       {status === 401
         ? "Your session has expired."

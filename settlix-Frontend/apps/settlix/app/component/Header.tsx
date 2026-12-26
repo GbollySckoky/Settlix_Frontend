@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
+import type { StaffRole } from "@/lib/interface/staff-interface";
 
 function subscribe(listener: () => void) {
   window.addEventListener("online", listener);
@@ -17,6 +18,7 @@ type HeaderProps = {
   sidebarOpen: boolean;
   onToggle: () => void;
   displayName?: string;
+  role?: StaffRole;
 };
 
 export default function Header({
@@ -24,6 +26,7 @@ export default function Header({
   sidebarOpen,
   onToggle,
   displayName,
+  role,
 }: HeaderProps) {
   const online = useSyncExternalStore(
     subscribe,
@@ -39,7 +42,7 @@ export default function Header({
     .toUpperCase();
 
   return (
-    <header className="flex h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 text-sm text-foreground sm:px-6 xl:px-9">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 text-sm text-foreground sm:px-6 xl:px-9">
       <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
@@ -87,7 +90,14 @@ export default function Header({
           >
             {initials}
           </span>
-          <span className="sr-only lg:not-sr-only">{name}</span>
+          <span className="sr-only lg:not-sr-only">
+            <span className="block max-w-48 truncate">{name}</span>
+            {role && (
+              <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                {role.replace(/_/g, " ")}
+              </span>
+            )}
+          </span>
         </div>
       </div>
     </header>

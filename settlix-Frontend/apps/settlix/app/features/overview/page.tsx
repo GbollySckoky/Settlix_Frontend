@@ -19,6 +19,7 @@ import {
   LayoutGrid,
   ClipboardCheck,
 } from "lucide-react";
+import Analytics from "@/app/features/overview/_components/Analytics";
 import useOverview from "@/lib/hook/useOverview";
 import {
   columns,
@@ -39,8 +40,17 @@ export default function OverviewPage() {
   const [days, setDays] = useState(30);
   const [all, setAll] = useState(false);
   const [review, setReview] = useState(false);
-  const { range, providers, checks, users, merchants, errors } =
-    useOverview(days);
+  const {
+    range,
+    providers,
+    checks,
+    users,
+    merchants,
+    errors,
+    analytics,
+    paymentAnalytics,
+    failed,
+  } = useOverview(days);
   const summary = useMemo(
     () =>
       summarize(
@@ -55,21 +65,34 @@ export default function OverviewPage() {
   const rows = review
     ? summary.rows.filter((row) => row.unmatched)
     : summary.rows;
+  const ngn = paymentAnalytics.data?.find((item) => item.currency === "NGN");
+  const total = paymentAnalytics.data
+    ? (ngn?.transactions ?? 0)
+    : summary.total;
+  const successful = paymentAnalytics.data
+    ? (ngn?.successful ?? 0)
+    : summary.successful;
+  const volume = paymentAnalytics.data
+    ? Number(ngn?.grossVolume ?? 0)
+    : summary.volume;
+  const loadingPayments =
+    paymentAnalytics.isPending || (!paymentAnalytics.data && range.isPending);
+  const hasPayments = !!(paymentAnalytics.data || range.data);
   const cards = [
     {
       title: "Successful volume",
-      loading: range.isPending,
-      value: range.data && money(summary.volume),
+      loading: loadingPayments,
+      value: hasPayments ? money(volume) : undefined,
       icon: ArrowRightLeft,
       note: "Across all providers",
     },
     {
       title: "Total payments",
-      loading: range.isPending,
-      value: range.data && summary.total.toLocaleString(),
+      loading: loadingPayments,
+      value: hasPayments ? total.toLocaleString() : undefined,
       icon: LayoutGrid,
-      note: summary.total
-        ? rate(summary.successful, summary.total) + " successful"
+      note: total
+        ? rate(successful, total) + " successful · NGN"
         : "NGN payments",
     },
     {
@@ -77,9 +100,11 @@ export default function OverviewPage() {
       loading: merchants.isPending || users.isPending,
       value: merchants.data && summary.active.toLocaleString(),
       icon: Landmark,
-      note: users.data
-        ? users.data.length.toLocaleString() + " registered users"
-        : "Currently active",
+      note:
+        analytics.data || users.data
+          ? (analytics.data?.users ?? users.data?.length)?.toLocaleString() +
+            " registered users"
+          : "Currently active",
     },
     {
       title: "Unmatched",
@@ -96,6 +121,26 @@ export default function OverviewPage() {
     range.isPending ||
     checks.isPending ||
     users.isPending;
+  if (failed) {
+    return (
+      <div className="page-layout">
+        <div
+          role="alert"
+          data-request-error=""
+          className="flex flex-col items-center gap-3 text-center"
+        >
+          <p>Could not load the platform overview.</p>
+          <button
+            className="cursor-pointer font-semibold text-primary hover:underline"
+            onClick={() => errors.forEach((query) => void query.refetch())}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page-layout">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -136,7 +181,7 @@ export default function OverviewPage() {
       {errors.length > 0 && (
         <div
           role="alert"
-          className="flex justify-between rounded-lg bg-warning-bg p-3 text-sm text-warning"
+          className="flex flex-col items-center gap-2 text-center rounded-lg bg-warning-bg p-3 text-sm text-warning"
         >
           Some overview data could not load.
           <button
@@ -199,6 +244,7 @@ export default function OverviewPage() {
           failed={providers.isError}
         />
       </div>
+      <Analytics totals={analytics} payments={paymentAnalytics} days={days} />
       <section
         aria-busy={pending}
         id="merchant-activity"

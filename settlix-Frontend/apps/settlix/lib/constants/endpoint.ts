@@ -7,6 +7,17 @@ const merchantRouting = (id: Id) => `${merchant(id)}/routing`;
 
 // Axios supplies the /api/v1 prefix.
 export const ENDPOINTURL = {
+  staff: "admin/staff",
+  invite: "admin/auth/invite",
+  acceptInvite: "admin/auth/accept-invite",
+  invitations: "admin/auth/invitations",
+  revokeInvitation: (id: Id) =>
+    `admin/auth/invitations/${encodeURIComponent(id)}/revoke`,
+  staffRole: (id: Id) => `admin/staff/${encodeURIComponent(id)}/role`,
+  deactivateStaff: (id: Id) =>
+    `admin/staff/${encodeURIComponent(id)}/deactivate`,
+  reactivateStaff: (id: Id) =>
+    `admin/staff/${encodeURIComponent(id)}/reactivate`,
   login: "admin/auth/login",
   me: "admin/auth/me",
 

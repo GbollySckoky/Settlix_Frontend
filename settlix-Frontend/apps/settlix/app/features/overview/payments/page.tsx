@@ -13,6 +13,7 @@ import {
   recordLayout,
   dateTime,
 } from "@/app/features/overview/_components/RecordView";
+import PaymentTabs from "@/app/features/overview/payments/_components/PaymentTabs";
 
 const route = PrivateRoutes.payments;
 const columns = ["Reference", "Amount", "Status", "Gateway", "Created"];
@@ -61,6 +62,7 @@ export default function PaymentsPage() {
     <div className={recordLayout}>
       <h1 className="page-title">Payments</h1>
       <Card className="border-border shadow-xs">
+        <PaymentTabs />
         <Suspense
           fallback={
             <RecordTable
