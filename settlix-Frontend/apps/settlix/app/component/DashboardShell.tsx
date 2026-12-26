@@ -99,14 +99,14 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <div
         id="admin-sidebar"
         hidden={!open}
-        className="fixed inset-y-0 left-0 z-20 md:static"
+        className="fixed inset-y-0 left-0 z-20"
         onClick={(event) => {
           if ((event.target as Element).closest("a")) setMobileOpen(false);
         }}
       >
         <Sidebar activeSection={current?.slug ?? ""} admin={admin}/>
       </div>
-      <div className="min-w-0 flex-1">
+      <div className={`min-w-0 flex-1 ${wide && open ? "md:pl-56" : ""}`}>
         <Header
           title={current?.title ?? "Overview"}
           sidebarOpen={open}

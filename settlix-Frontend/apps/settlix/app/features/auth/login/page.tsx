@@ -89,6 +89,14 @@ const LoginPage = () => {
               value={inputValue.password}
               onChange={handleChange}
             />
+            <div className="-mt-3 flex justify-end">
+              <Link
+                className="text-caption font-medium text-primary hover:underline"
+                href={PublicRoutes.forgotPassword}
+              >
+                Forgot password?
+              </Link>
+            </div>
             <button
               disabled={mutation.isPending}
               type="submit"

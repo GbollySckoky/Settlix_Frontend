@@ -20,7 +20,7 @@ export default function Sidebar({ activeSection = "", admin }: SidebarProps) {
     }))
     .filter(({ items }) => items.length > 0);
   return (
-    <aside className="sticky top-0 h-dvh w-56 shrink-0 overflow-y-auto bg-sidebar px-3.75 py-6 text-primary-foreground">
+    <aside className="h-dvh w-56 shrink-0 overflow-y-auto bg-sidebar px-3.75 py-6 text-primary-foreground">
       <Link
         href="/"
         className="ml-2.5 flex items-center gap-2.5 text-[26px] font-bold leading-8.5 tracking-tight"
