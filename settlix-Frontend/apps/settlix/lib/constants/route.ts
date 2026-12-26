@@ -1,6 +1,8 @@
 export const PublicRoutes = {
   acceptInvite: "/auth/accept-invite",
+  forgotPassword: "/auth/forgot-password",
   login: "/auth/login",
+  resetPassword: "/auth/reset-password",
 };
 
 export const PrivateRoutes = {

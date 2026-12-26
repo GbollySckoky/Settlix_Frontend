@@ -45,6 +45,10 @@ import type {
   PaginatedResponse,
 } from "@/lib/interface/pagination-interface";
 import type { Login } from "@/lib/interface/login-interface";
+import type {
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+} from "@/lib/interface/password-recovery-interface";
 
 import type {
   Owner,
@@ -232,6 +236,16 @@ export const ClientHttps = {
   },
   login: async (payload: Login) => {
     return await api.post(ENDPOINTURL.login, payload);
+  },
+  forgotPassword: async (payload: ForgotPasswordRequest) => {
+    await api.post(ENDPOINTURL.forgotPassword, payload, {
+      headers: { Authorization: false },
+    });
+  },
+  resetPassword: async (payload: ResetPasswordRequest) => {
+    await api.post(ENDPOINTURL.resetPassword, payload, {
+      headers: { Authorization: false },
+    });
   },
   transactions: (filters: PaymentParams = {}, signal?: AbortSignal) =>
     getPage<Payment>(
