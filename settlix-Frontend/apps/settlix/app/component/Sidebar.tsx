@@ -3,8 +3,7 @@ import { sideBarData } from "@/app/component/data";
 import Logo from "@/lib/constants/logo";
 import { cn } from "@/lib/utils";
 import type { AdminIdentity } from "@/lib/interface/staff-interface";
-import useRoleBased from "@/lib/hook/useRoleBased";
-import { useEffect, useState } from "react";
+import { hasPermission } from "@/lib/constants/permissions";
 
 type SidebarProps = {
   activeSection?: string;
@@ -12,17 +11,14 @@ type SidebarProps = {
 };
 
 export default function Sidebar({ activeSection = "", admin }: SidebarProps) {
-  const identity = admin?.email ?? "Platform admin";
-  const initials = admin?.email?.trim().charAt(0).toUpperCase() || "P";
-  // const {activeRole, canAccess} = useRoleBased()
-  console.log(admin?.role)
-  // canAccess(admin?.role)
-  // const [activeRole, setActiveRole] = useState<string | undefined>()
-  const activeRole = admin?.role
-  // const canAccess = () => {
-  //     setActiveRole(admin?.role)
-  // }
-  console.log('12444', activeRole)
+  const visibleGroups = sideBarData
+    .map(({ group, items }) => ({
+      group,
+      items: items.filter((item) =>
+        hasPermission(admin?.role, item.permission),
+      ),
+    }))
+    .filter(({ items }) => items.length > 0);
   return (
     <aside className="sticky top-0 h-dvh w-56 shrink-0 overflow-y-auto bg-sidebar px-3.75 py-6 text-primary-foreground">
       <Link
@@ -33,22 +29,8 @@ export default function Sidebar({ activeSection = "", admin }: SidebarProps) {
         Settlix
       </Link>
 
-      <div className="mt-7.5 flex min-w-0 items-center gap-2.5 rounded-[10px] bg-sidebar-border px-2.75 py-2.5">
-        <span className="grid size-8.25 shrink-0 place-items-center rounded-[7px] bg-success-bg text-xs font-semibold text-success">
-          {initials}
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate text-xs font-semibold">
-            {identity}
-          </span>
-          <span className="mt-0.5 block text-[10px] font-medium text-sidebar-muted">
-            {admin?.role.replace(/_/g, " ") ?? "Admin account"}
-          </span>
-        </span>
-      </div>
-
       <nav aria-label="Admin" className="mt-7 space-y-7">
-        {sideBarData.map(({ group, items }) => (
+        {visibleGroups.map(({ group, items }) => (
           <div key={group}>
             <h2 className="mb-2 px-3 text-[11px] font-semibold leading-4 tracking-[0.12em] text-sidebar-muted uppercase">
               {group}

@@ -1,6 +1,6 @@
-import { useAdminIdentity } from "@/lib/hook/useStaff";
 import useMerchantStatus from "@/lib/hook/useMerchantStatus";
 import { useUserStatus } from "@/lib/hook/useMerchantUser";
+import useRoleBased from "@/lib/hook/useRoleBased";
 import type { AccessControlProps } from "@/lib/interface/merchant-interface";
 
 export default function AccessControl({
@@ -9,12 +9,15 @@ export default function AccessControl({
   name,
   suspended,
 }: AccessControlProps) {
-  const { data } = useAdminIdentity();
+  const { canAccess } = useRoleBased();
   const merchant = useMerchantStatus(
     suspended ? "reactivateMerchant" : "suspendMerchant",
   );
   const user = useUserStatus();
-  if (data?.role !== "ADMIN" && data?.role !== "SUPER_ADMIN") return null;
+  if (
+    !canAccess(kind === "merchant" ? "merchants.manage" : "users.manage")
+  )
+    return null;
   const action = suspended ? "Reactivate" : "Suspend";
   const consequence =
     kind === "merchant"

@@ -7,9 +7,19 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import SettlementTable from "@/app/features/overview/finance/_components/SettlementTable";
 import RefundTable from "@/app/features/overview/finance/_components/RefundTable";
+import useRoleBased from "@/lib/hook/useRoleBased";
 
 function FinanceTabs() {
-  const refunds = usePathname() === PrivateRoutes.refunds;
+  const pathname = usePathname();
+  const { canAccess } = useRoleBased();
+  const canViewSettlements = canAccess("settlements.view");
+  const canViewRefunds = canAccess("refunds.view");
+  const refunds =
+    pathname === PrivateRoutes.refunds ||
+    (pathname === PrivateRoutes.finance && !canViewSettlements);
+  const tabs = (["settlements", "refunds"] as const).filter((tab) =>
+    tab === "settlements" ? canViewSettlements : canViewRefunds,
+  );
   const params = new URLSearchParams(useSearchParams().toString());
   params.delete("page");
   const suffix = params.size ? "?" + params : "";
@@ -19,7 +29,7 @@ function FinanceTabs() {
         aria-label="Finance"
         className="flex gap-6 border-b px-5 text-sm font-medium"
       >
-        {(["settlements", "refunds"] as const).map((tab) => (
+        {tabs.map((tab) => (
           <Link
             key={tab}
             href={PrivateRoutes[tab] + suffix}
@@ -30,7 +40,11 @@ function FinanceTabs() {
           </Link>
         ))}
       </nav>
-      {refunds ? <RefundTable /> : <SettlementTable />}
+      {refunds ? (
+        <RefundTable />
+      ) : canViewSettlements ? (
+        <SettlementTable />
+      ) : null}
     </Card>
   );
 }

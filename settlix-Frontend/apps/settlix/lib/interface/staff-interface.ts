@@ -1,5 +1,12 @@
-export const roles = ["SUPPORT", "FINANCE", "ADMIN", "SUPER_ADMIN"] as const;
-export type StaffRole = (typeof roles)[number];
+import { RoleBased } from "@/lib/interface/role-based-enum";
+
+export type StaffRole = RoleBased;
+export const roles = [
+  RoleBased.SUPPORT,
+  RoleBased.FINANCE,
+  RoleBased.ADMIN,
+  RoleBased.SUPER_ADMIN,
+] as const;
 export interface StaffInvite {
   firstName: string;
   lastName: string;

@@ -2,10 +2,14 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import Sidebar from "@/app/component/Sidebar";
 import { sideBarData } from "@/app/component/data";
 import Header from "@/app/component/Header";
 import { useAdminIdentity } from "@/lib/hook/useStaff";
+import { getApiErrorMessage } from "@/lib/api";
+import { hasPermission, permissionForPath } from "@/lib/constants/permissions";
+import { PrivateRoutes } from "@/lib/constants/route";
 
 const desktop = "(min-width: 768px)";
 
@@ -18,11 +22,17 @@ function subscribe(listener: () => void) {
 const items = sideBarData.flatMap(({ items }) => items);
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
-  const { data: admin } = useAdminIdentity();
+  const identity = useAdminIdentity();
+  const admin = identity.data;
   const pathname = usePathname();
   const params = useSearchParams();
   const section =
-    pathname === "/" ? params.get("section") : pathname.split("/")[1];
+    pathname === "/users/members" || pathname.startsWith("/users/members/")
+      ? "members"
+      : pathname === "/"
+        ? params.get("section")
+        : pathname.split("/")[1];
+  const requiredPermission = permissionForPath(pathname);
   const current = items.find(({ slug }) => slug === section);
   const wide = useSyncExternalStore(
     subscribe,
@@ -32,6 +42,45 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const open = wide ? !collapsed : mobileOpen;
+  let content = children;
+  if (identity.isPending) {
+    content = (
+      <div className="page-layout" role="status">
+        Checking your access…
+      </div>
+    );
+  } else if (identity.error || !admin) {
+    content = (
+      <div className="page-layout flex flex-col items-center justify-center gap-3 text-center">
+        <p role="alert">{getApiErrorMessage(identity.error)}</p>
+        <button
+          type="button"
+          className="cursor-pointer font-medium text-primary hover:underline"
+          onClick={() => void identity.refetch()}
+        >
+          Retry
+        </button>
+      </div>
+    );
+  } else if (
+    requiredPermission &&
+    !hasPermission(admin.role, requiredPermission)
+  ) {
+    content = (
+      <div className="page-layout flex flex-col items-center justify-center gap-3 text-center">
+        <h1 className="page-title">Access denied</h1>
+        <p className="text-sm text-muted-foreground">
+          Your role does not have access to this page.
+        </p>
+        <Link
+          href={PrivateRoutes.payments}
+          className="font-medium text-primary hover:underline"
+        >
+          Go to payments
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -67,7 +116,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             wide ? setCollapsed(!collapsed) : setMobileOpen(!mobileOpen)
           }
         />
-        <main>{children}</main>
+        <main>{content}</main>
       </div>
     </div>
   );

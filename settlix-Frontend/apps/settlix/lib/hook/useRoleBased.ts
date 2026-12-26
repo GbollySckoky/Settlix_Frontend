@@ -1,12 +1,16 @@
-import { useState } from "react"
+import { hasPermission, type Permission } from "@/lib/constants/permissions";
+import { useAdminIdentity } from "@/lib/hook/useStaff";
 
-const useRoleBased = () => {
-    const [activeRole, setActiveRole] = useState<string | undefined>()
+export default function useRoleBased() {
+  const identity = useAdminIdentity();
+  const role = identity.data?.role;
 
-    const canAccess = (role: string | undefined) => {
-        setActiveRole(role)
-    }
-  return {activeRole, canAccess }
+  return {
+    admin: identity.data,
+    role,
+    isPending: identity.isPending,
+    error: identity.error,
+    refetch: identity.refetch,
+    canAccess: (permission: Permission) => hasPermission(role, permission),
+  };
 }
-
-export default useRoleBased
