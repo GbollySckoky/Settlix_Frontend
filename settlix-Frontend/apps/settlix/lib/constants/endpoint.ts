@@ -55,6 +55,8 @@ export const ENDPOINTURL = {
 
   // POST
   retryWebhook: (id: Id) => `admin/webhooks/${encodeURIComponent(id)}/retry`,
+  forgotPassword: "admin/auth/forgot-password",
+  resetPassword: "admin/auth/reset-password",
 
   // PATCH
   suspendUser: (id: Id) => `${user(id)}/suspend`,
