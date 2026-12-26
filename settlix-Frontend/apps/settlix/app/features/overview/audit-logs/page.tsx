@@ -5,8 +5,8 @@ import AuditTable from "@/app/features/overview/audit-logs/_components/AuditTabl
 
 export default function AuditLogsPage() {
   return (
-    <div className="space-y-5 bg-background px-4 py-6 text-foreground sm:px-6 xl:px-9">
-      <h1 className="text-[27px] font-bold tracking-tight">Audit logs</h1>
+    <div className="page-layout">
+      <h1 className="page-title">Audit logs</h1>
       <Card className="min-w-0 gap-5 border-border shadow-xs">
         <Suspense fallback={<AuditTable loading entries={[]} query="" />}>
           <AuditList />

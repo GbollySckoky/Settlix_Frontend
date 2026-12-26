@@ -20,6 +20,8 @@ export interface RecordParams extends PaginationParams {
 }
 
 export interface RecordFiltersProps {
+  resetRoute?: string;
+  children?: import("react").ReactNode;
   route: string;
 }
 

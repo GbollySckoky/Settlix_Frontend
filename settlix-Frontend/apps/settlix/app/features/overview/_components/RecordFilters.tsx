@@ -1,15 +1,20 @@
+import ApplyFiltersButton from "@/app/features/overview/_components/ApplyFiltersButton";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { RecordFiltersProps } from "@/lib/interface/pagination-interface";
 
 const field =
-  "mt-1.5 block h-10 w-full rounded-lg border border-border bg-white px-3 text-sm font-normal text-foreground focus:outline-primary";
-export default function RecordFilters({ route }: RecordFiltersProps) {
+  "mt-1.5 block h-10 w-full rounded-lg border border-input bg-card px-3 text-sm font-normal text-foreground focus:outline-primary";
+export default function RecordFilters({
+  route,
+  resetRoute = route,
+  children,
+}: RecordFiltersProps) {
   const router = useRouter();
   const search = useSearchParams();
   return (
     <form
       key={search.toString()}
-      className="flex flex-wrap items-end gap-3 px-5 text-xs font-medium text-muted-foreground"
+      className="flex flex-wrap items-end gap-3 px-5 text-caption font-medium text-muted-foreground"
       onSubmit={(event) => {
         event.preventDefault();
         const values = new FormData(event.currentTarget);
@@ -19,7 +24,7 @@ export default function RecordFilters({ route }: RecordFiltersProps) {
         router.push(route + (params.size ? "?" + params : ""));
       }}
     >
-      <label className="min-w-0 basis-full lg:flex-1">
+      <label className="min-w-0 basis-full lg:flex-[2_1_14rem]">
         Merchant ID
         <input
           name="merchantId"
@@ -30,7 +35,7 @@ export default function RecordFilters({ route }: RecordFiltersProps) {
           title="Enter a merchant UUID"
         />
       </label>
-      <label className="min-w-0 flex-1 lg:flex-none">
+      <label className="min-w-0 flex-[1_1_10rem] lg:flex-none">
         From
         <input
           type="date"
@@ -44,7 +49,7 @@ export default function RecordFilters({ route }: RecordFiltersProps) {
           }}
         />
       </label>
-      <label className="min-w-0 flex-1 lg:flex-none">
+      <label className="min-w-0 flex-[1_1_10rem] lg:flex-none">
         To
         <input
           type="date"
@@ -54,13 +59,12 @@ export default function RecordFilters({ route }: RecordFiltersProps) {
           defaultValue={search.get("to") ?? ""}
         />
       </label>
+      {children}
       <div className="flex gap-2">
-        <button className="h-10 cursor-pointer rounded-lg bg-primary px-4 text-sm text-white hover:bg-(--sidebar-hover)">
-          Apply filters
-        </button>
+        <ApplyFiltersButton />
         <button
           type="reset"
-          onClick={() => router.push(route)}
+          onClick={() => router.push(resetRoute)}
           className="h-10 cursor-pointer px-2 text-sm text-primary"
         >
           Reset

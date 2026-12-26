@@ -39,7 +39,7 @@ export default function Header({
     .toUpperCase();
 
   return (
-    <header className="flex h-16.5 items-center justify-between gap-3 border-b border-(--border) bg-white px-3 text-xs text-(--text-primary) sm:px-6">
+    <header className="flex h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 text-sm text-foreground sm:px-6 xl:px-9">
       <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
@@ -47,12 +47,12 @@ export default function Header({
           aria-controls="admin-sidebar"
           aria-expanded={sidebarOpen}
           onClick={onToggle}
-          className="grid h-9 w-9.5 shrink-0 cursor-pointer place-items-center rounded-[9px] border border-(--border) hover:bg-(--background) focus-visible:outline-(--primary)"
+          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-[9px] border border-border hover:bg-background focus-visible:outline-primary"
         >
           <svg
             aria-hidden="true"
-            width="14"
-            height="14"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             stroke="currentColor"
             strokeWidth="2"
@@ -60,34 +60,34 @@ export default function Header({
             <path d="M5 7h14M5 12h14M5 17h14" />
           </svg>
         </button>
-        <span className="hidden font-bold sm:inline">Admin</span>
-        <span aria-hidden="true" className="hidden sm:inline">
+        <span className="hidden font-medium text-muted-foreground sm:inline">Admin</span>
+        <span aria-hidden="true" className="hidden text-muted-foreground sm:inline">
           /
         </span>
-        <h1 className="truncate font-medium">{title}</h1>
+        <span className="truncate font-semibold">{title}</span>
       </div>
-      <div className="flex shrink-0 items-center gap-3 sm:gap-8">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-5">
         <span
           role="status"
           title="Browser network status"
           className={cn(
-            "flex items-center gap-2.5 rounded-[7px] px-2 py-1 font-medium",
+            "flex items-center gap-2.5 rounded-[7px] px-2.5 py-1 text-xs font-medium",
             online
-              ? "bg-(--success-bg) text-(--success)"
-              : "bg-(--warning-bg) text-(--warning)",
+              ? "bg-success-bg text-success"
+              : "bg-warning-bg text-warning",
           )}
         >
           <span className="size-1.25 rounded-full bg-current" />
           {online === null ? "Checking" : online ? "Online" : "Offline"}
         </span>
-        <div className="flex items-center gap-2.5 font-bold">
+        <div className="flex items-center gap-2.5 font-medium">
           <span
             aria-hidden="true"
-            className="grid size-8.25 place-items-center rounded-full bg-[#ebe7ff] text-(--primary-dark)"
+            className="grid size-9 text-caption font-semibold place-items-center rounded-full bg-secondary text-secondary-foreground"
           >
             {initials}
           </span>
-          <span className="sr-only sm:not-sr-only">{name}</span>
+          <span className="sr-only lg:not-sr-only">{name}</span>
         </div>
       </div>
     </header>

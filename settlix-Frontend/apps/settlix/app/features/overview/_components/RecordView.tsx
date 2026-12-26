@@ -17,9 +17,7 @@ import type {
 } from "@/lib/interface/pagination-interface";
 import { getApiErrorMessage } from "@/lib/api";
 
-export const recordLayout =
-  "space-y-5 px-4 py-6 text-foreground sm:px-6 xl:px-9";
-export const recordTitle = "text-[27px] font-bold tracking-tight";
+export const recordLayout = "page-layout";
 export function recordHref(route: string, id: string, query: string) {
   return route + "/" + encodeURIComponent(id) + (query ? "?" + query : "");
 }
@@ -122,7 +120,7 @@ export function RecordDetails({
         <ArrowLeft size={16} />
         Back to {title.toLowerCase()}s
       </Link>
-      <h1 className={recordTitle}>{title} details</h1>
+      <h1 className="page-title">{title} details</h1>
       <Card className="max-w-4xl border-border shadow-xs">
         {error ? (
           <RequestError error={error} retry={retry} />
@@ -138,7 +136,7 @@ export function RecordDetails({
                   ))
                 : Object.entries(fields).map(([label, value]) => (
                     <div key={label}>
-                      <dt className="text-xs text-muted-foreground">{label}</dt>
+                      <dt className="text-caption text-muted-foreground">{label}</dt>
                       <dd className="mt-2 text-sm font-medium wrap-anywhere">
                         {value || "—"}
                       </dd>

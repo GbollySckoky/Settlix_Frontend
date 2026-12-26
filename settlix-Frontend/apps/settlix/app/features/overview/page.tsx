@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MerchantSkeleton } from "@/components/ui/OverviewSkeletons";
-import localFont from "next/font/local";
 import {
   ArrowRight,
   ArrowRightLeft,
@@ -36,7 +35,6 @@ import {
   VolumeChart,
 } from "@/app/features/overview/_components/Charts";
 
-const geist = localFont({ src: "../../fonts/GeistVF.woff", weight: "100 900" });
 export default function OverviewPage() {
   const [days, setDays] = useState(30);
   const [all, setAll] = useState(false);
@@ -99,20 +97,13 @@ export default function OverviewPage() {
     checks.isPending ||
     users.isPending;
   return (
-    <div
-      className={
-        geist.className +
-        " space-y-5 bg-(--background) px-4 py-6 text-(--text-primary) sm:px-6 xl:px-9"
-      }
-    >
+    <div className="page-layout">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[27px] leading-tight font-bold tracking-[-0.04em]">
-          Platform overview
-        </h1>
-        <div className="flex gap-2.5 text-sm font-medium">
+        <h1 className="page-title">Platform overview</h1>
+        <div className="flex flex-wrap gap-2.5 text-sm font-medium">
           <select
             aria-label="Reporting period"
-            className="h-[38px] cursor-pointer rounded-[9px] border border-[#dfe3ef] bg-white px-2"
+            className="h-10 cursor-pointer rounded-[9px] border border-input bg-card px-2"
             value={days}
             onChange={(e) => {
               setDays(Number(e.target.value));
@@ -127,7 +118,7 @@ export default function OverviewPage() {
             ))}
           </select>
           <button
-            className="flex h-[38px] cursor-pointer items-center gap-2 rounded-[9px] bg-(--primary) px-3.5 text-white hover:bg-(--sidebar-hover) disabled:cursor-default disabled:opacity-60"
+            className="flex h-10 cursor-pointer items-center gap-2 rounded-[9px] bg-primary px-3.5 text-primary-foreground hover:bg-primary-hover disabled:cursor-default disabled:opacity-60"
             disabled={
               !rows.length ||
               pending ||
@@ -145,7 +136,7 @@ export default function OverviewPage() {
       {errors.length > 0 && (
         <div
           role="alert"
-          className="flex justify-between rounded-lg bg-(--warning-bg) p-3 text-sm text-(--warning)"
+          className="flex justify-between rounded-lg bg-warning-bg p-3 text-sm text-warning"
         >
           Some overview data could not load.
           <button
@@ -159,9 +150,9 @@ export default function OverviewPage() {
       <div className="grid gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ title, value, icon: Icon, note, loading }) => (
           <section aria-busy={loading} key={title} className={panel}>
-            <div className="flex items-center justify-between gap-2 text-sm font-medium text-(--text-secondary)">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               {title}
-              <span className="grid size-[33px] shrink-0 place-items-center rounded-[7px] bg-[#f0edff] text-(--primary)">
+              <span className="grid size-[33px] shrink-0 place-items-center rounded-[7px] bg-accent text-primary">
                 <Icon size={17} />
               </span>
             </div>
@@ -172,13 +163,13 @@ export default function OverviewPage() {
               </>
             ) : (
               <>
-                <p className="my-3 text-[25px] leading-8 font-bold tracking-tight wrap-anywhere">
+                <p className="my-3 text-[26px] leading-8 font-semibold tabular-nums tracking-tight wrap-anywhere">
                   {value ?? "—"}
                 </p>
                 {title === "Unmatched" && summary.unmatched > 0 ? (
                   <a
                     href="#merchant-activity"
-                    className="inline-flex items-center gap-1 text-xs text-(--text-secondary) hover:text-(--primary)"
+                    className="inline-flex items-center gap-1 text-caption text-muted-foreground hover:text-primary"
                     onClick={() => {
                       setReview(true);
                       setAll(true);
@@ -188,7 +179,7 @@ export default function OverviewPage() {
                     <ArrowRight size={13} />
                   </a>
                 ) : (
-                  <p className="text-xs text-(--text-secondary)">{note}</p>
+                  <p className="text-caption text-muted-foreground">{note}</p>
                 )}
               </>
             )}
@@ -214,7 +205,7 @@ export default function OverviewPage() {
         className={panel + " scroll-mt-6"}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="font-bold">
+          <h2 className="section-title">
             {review ? "Merchants with unmatched payments" : "Merchant activity"}
           </h2>
           {!pending && (review || rows.length > 5) && (
@@ -231,8 +222,8 @@ export default function OverviewPage() {
           )}
         </div>
         <div className="-mx-2.5">
-          <Table className="w-full text-left text-[13px] whitespace-nowrap">
-            <TableHeader className="bg-[#f8f9fc] text-(--text-secondary)">
+          <Table className="w-full text-left text-sm whitespace-nowrap">
+            <TableHeader className="bg-muted text-muted-foreground">
               <TableRow>
                 {columns.map((c) => (
                   <TableHead
@@ -252,21 +243,18 @@ export default function OverviewPage() {
                 rows.slice(0, all ? rows.length : 5).map((r) => (
                   <TableRow
                     key={r.id}
-                    className="border-t border-(--border) text-(--text-secondary) hover:bg-slate-50"
+                    className="border-t border-border text-muted-foreground hover:bg-muted/70"
                   >
                     <TableHead
                       scope="row"
-                      className="flex items-center gap-3 px-3 py-3.5 font-medium text-(--primary)"
+                      className="flex items-center gap-3 px-3 py-3.5 font-medium text-primary"
                     >
-                      <span className="grid size-8 place-items-center rounded-full bg-[#ebe7ff] font-bold uppercase">
+                      <span className="grid size-8 place-items-center rounded-full bg-secondary font-bold uppercase">
                         {r.name[0]}
                       </span>
                       {r.name}
                     </TableHead>
-                    <TableCell
-                      className="px-3 text-(--text-primary)"
-                      title={r.id}
-                    >
+                    <TableCell className="px-3 text-foreground" title={r.id}>
                       <span className="block max-w-32 truncate">{r.id}</span>
                     </TableCell>
                     <TableCell className="px-3">{r.owner}</TableCell>

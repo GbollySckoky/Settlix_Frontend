@@ -32,7 +32,7 @@ export default function useOverview(days: number) {
     ...options,
     queryKey: ["overview", "checks", days],
     queryFn: ({ signal }) =>
-      ClientHttps.reconciliations(
+      ClientHttps.allReconciliations(
         {
           ...period(days).params,
           outcome: "mismatch",

@@ -22,11 +22,11 @@ import { gatewayName, money, rate } from "@/app/features/overview/metrics";
 import { ArrowRight } from "lucide-react";
 
 const palette: Record<string, string> = {
-  paystack: "#674ce8",
-  flutterwave: "#15b79e",
-  monnify: "#faa82c",
+  paystack: "var(--chart-1)",
+  flutterwave: "var(--chart-2)",
+  monnify: "var(--chart-4)",
 };
-const color = (name: string) => palette[name] ?? "#478ace";
+const color = (name: string) => palette[name] ?? "var(--chart-3)";
 const compact = new Intl.NumberFormat("en", {
   notation: "compact",
   maximumFractionDigits: 1,
@@ -34,13 +34,13 @@ const compact = new Intl.NumberFormat("en", {
 const dateLabel = (date: Date) =>
   date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 export const panel =
-  "rounded-[15px] border border-(--border) bg-white p-5 shadow-[0_2px_4px_#171d3303]";
+  "rounded-[15px] border border-border bg-card p-5 shadow-panel";
 export const action =
-  "inline-flex items-center gap-1 text-sm font-medium text-(--primary) hover:underline cursor-pointer";
+  "inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline cursor-pointer";
 export function Empty({ failed, children }: EmptyProps) {
   return (
     <div
-      className="grid min-h-32 flex-1 place-items-center text-sm text-(--text-secondary)"
+      className="grid min-h-32 flex-1 place-items-center text-sm text-muted-foreground"
       role="status"
     >
       {failed ? "Data unavailable" : children}
@@ -77,8 +77,8 @@ export function VolumeChart({
   return (
     <section aria-busy={loading} className={panel + " flex min-w-0 flex-col"}>
       <div className="flex items-center justify-between">
-        <h2 className="font-bold">Payment volume</h2>
-        <span className="text-xs text-(--text-secondary)">NGN</span>
+        <h2 className="section-title">Payment volume</h2>
+        <span className="text-caption text-muted-foreground">NGN</span>
       </div>
       {loading ? (
         <VolumeSkeleton days={days} />
@@ -123,7 +123,7 @@ export function VolumeChart({
             <ChartLegend
               verticalAlign="top"
               content={
-                <ChartLegendContent className="justify-start pb-5 text-[13px]" />
+                <ChartLegendContent className="justify-start pb-5 text-caption" />
               }
             />
             {series.map(({ key }) => (
@@ -133,7 +133,7 @@ export function VolumeChart({
                 stackId="volume"
                 fill={`var(--color-${key})`}
                 radius={2}
-                stroke="white"
+                stroke="var(--card)"
                 strokeWidth={0.8}
               />
             ))}
@@ -152,7 +152,7 @@ export function ProviderHealth({
   return (
     <section aria-busy={loading} className={panel}>
       <div className="flex items-center justify-between">
-        <h2 className="font-bold">Provider health</h2>
+        <h2 className="section-title">Provider health</h2>
         {providers.length > 0 && (
           <button
             className={action}
@@ -176,10 +176,10 @@ export function ProviderHealth({
               className={
                 "rounded-[7px] px-2 py-1 text-xs " +
                 (!p.attempts
-                  ? "bg-slate-100"
+                  ? "bg-muted"
                   : p.failed
-                    ? "bg-(--warning-bg) text-(--warning)"
-                    : "bg-(--success-bg) text-(--success)")
+                    ? "bg-warning-bg text-warning"
+                    : "bg-success-bg text-success")
               }
             >
               {p.attempts ? p.failed + " failed" : "No attempts"}
@@ -188,15 +188,15 @@ export function ProviderHealth({
           <Progress
             aria-label={gatewayName(p.gateway) + " success rate"}
             value={p.attempts ? (100 * p.successful) / p.attempts : 0}
-            className="mt-2.5 h-[7px] bg-[#eef0f7] [&_[data-slot=progress-indicator]]:bg-current"
+            className="mt-2.5 h-[7px] bg-track [&_[data-slot=progress-indicator]]:bg-current"
             style={{ color: color(p.gateway) }}
           />
-          <div className="mt-2 flex justify-between text-xs text-(--text-secondary)">
+          <div className="mt-2 flex justify-between text-caption text-muted-foreground">
             <span>{rate(p.successful, p.attempts)} success</span>
             <span>{p.attempts.toLocaleString()} attempts</span>
           </div>
           {details && (
-            <p className="mt-2 text-xs text-(--text-secondary)">
+            <p className="mt-2 text-caption text-muted-foreground">
               {p.successful} successful · Last attempt{" "}
               {p.lastAttemptAt
                 ? new Date(p.lastAttemptAt).toLocaleString()

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { geist, geistMono } from "@/app/fonts";
 import "@/app/globals.css";
 import Providers from "@/lib/provider/Providers";
-
-
 
 export const metadata: Metadata = {
   title: "Settlix Admin App",
@@ -16,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
       <body className="font-sans">
         <Providers>{children}</Providers>
       </body>

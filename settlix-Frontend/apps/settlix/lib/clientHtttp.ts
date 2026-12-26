@@ -1,4 +1,14 @@
 import type {
+  ProviderParams,
+  Provider,
+} from "@/lib/interface/provider-interface";
+import type {
+  Reconciliation,
+  ReconciliationParams,
+  ReconciliationDetails,
+  UnreconciledPayment,
+} from "@/lib/interface/reconciliation-interface";
+import type {
   WebhookParams,
   WebhookResponse,
   WebhookRetryResult,
@@ -28,7 +38,6 @@ import type { Login } from "@/lib/interface/login-interface";
 import type {
   Owner,
   Check,
-  Provider,
   OverviewPeriod,
 } from "@/lib/interface/overview-interface";
 import type {
@@ -150,6 +159,27 @@ export const ClientHttps = {
   allTransactions: (params: OverviewPeriod, signal: AbortSignal) =>
     list<Payment>(ENDPOINTURL.transactions, signal, params),
   reconciliations: (
+    filters: ReconciliationParams = {},
+    signal?: AbortSignal,
+  ) => {
+    const params = recordParams(filters);
+    if (filters.outcome) params.append("outcome", filters.outcome);
+    return getPage<Reconciliation>(ENDPOINTURL.reconciliations, params, signal);
+  },
+  reconciliation: async (id: string, signal?: AbortSignal) => {
+    const { data } = await api.get<{ data: ReconciliationDetails }>(
+      ENDPOINTURL.reconciliation(id),
+      { signal },
+    );
+    return data.data;
+  },
+  unreconciledPayments: (filters: RecordParams = {}, signal?: AbortSignal) =>
+    getPage<UnreconciledPayment>(
+      ENDPOINTURL.unreconciledPayments,
+      recordParams(filters),
+      signal,
+    ),
+  allReconciliations: (
     params: OverviewPeriod & { outcome?: string },
     signal: AbortSignal,
   ) => list<Check>(ENDPOINTURL.reconciliations, signal, params),
@@ -215,7 +245,14 @@ export const ClientHttps = {
     return data.data;
   },
   users: (signal: AbortSignal) => list<Owner>(ENDPOINTURL.users, signal),
-  providers: async (params: OverviewPeriod, signal: AbortSignal) => {
+  providers: async (
+    { merchantId, from, to }: ProviderParams = {},
+    signal?: AbortSignal,
+  ) => {
+    const params = new URLSearchParams();
+    if (merchantId) params.append("merchantId", merchantId);
+    if (from) params.append("from", from);
+    if (to) params.append("to", to);
     const { data } = await api.get<{ data: Provider[] }>(
       ENDPOINTURL.providers,
       { signal, params },

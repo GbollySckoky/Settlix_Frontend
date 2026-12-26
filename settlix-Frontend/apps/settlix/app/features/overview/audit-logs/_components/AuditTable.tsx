@@ -74,7 +74,7 @@ export default function AuditTable({
                   <TableCell key={index} className="px-5">
                     <span
                       title={value ?? undefined}
-                      className="block max-w-36 truncate font-mono text-xs"
+                      className="block max-w-36 truncate font-mono text-caption"
                     >
                       {value ?? "—"}
                     </span>

@@ -63,7 +63,7 @@ export default function CustomerTable({
                   </Link>
                 </TableCell>
                 <TableCell className="px-5">{c.email || "—"}</TableCell>
-                <TableCell className="px-5 font-mono text-xs">
+                <TableCell className="px-5 font-mono text-caption">
                   {c.merchantId}
                 </TableCell>
                 <TableCell className="px-5">
