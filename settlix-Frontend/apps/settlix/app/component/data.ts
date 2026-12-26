@@ -53,6 +53,18 @@ export const sideBarData: { group: string; items: SidebarItem[] }[] = [
         icon: "M5 3h14v18H5z M8 11l3 3 5-6",
       },
       {
+        title: "Finance",
+        slug: "finance",
+        href: PrivateRoutes.finance,
+        icon: "M4 5h15V3L4 5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h17V7H4m17 5h-5a2 2 0 0 0 0 4h5",
+      },
+      {
+        title: "Ledger",
+        slug: "ledger",
+        href: PrivateRoutes.ledger,
+        icon: "M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 19a2 2 0 0 1 2-2h14M9 8h6m-6 4h4",
+      },
+      {
         title: "Webhooks",
         slug: "webhooks",
         href: PrivateRoutes.webhooks,
@@ -63,6 +75,12 @@ export const sideBarData: { group: string; items: SidebarItem[] }[] = [
   {
     group: "Governance",
     items: [
+      {
+        title: "Staff",
+        slug: "staff",
+        href: PrivateRoutes.staff,
+        icon: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 8v6m-3-3h6",
+      },
       {
         title: "Audit log",
         slug: "audit-logs",

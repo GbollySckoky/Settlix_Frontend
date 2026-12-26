@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { PublicRoutes } from "@/lib/constants/route";
 import { useState, type FormEvent } from "react";
 import AuthInput from "@/app/component/Input/authInput";
 import Logo from "@/lib/constants/logo";
@@ -68,9 +70,7 @@ const LoginPage = () => {
             </svg>
             Admin portal
           </div>
-          <h1 className="page-title mt-4">
-            Welcome back
-          </h1>
+          <h1 className="page-title mt-4">Welcome back</h1>
           <p className="mt-2 text-[15px] text-muted-foreground">
             Sign in to manage your Settlix platform.
           </p>
@@ -104,7 +104,13 @@ const LoginPage = () => {
             </button>
           </form>
           <p className="mt-7 text-center text-caption text-muted-foreground">
-            Need access? Contact your administrator.
+            Have an invitation?{" "}
+            <Link
+              className="font-medium text-primary hover:underline"
+              href={PublicRoutes.acceptInvite}
+            >
+              Accept invitation
+            </Link>
           </p>
         </div>
       </section>

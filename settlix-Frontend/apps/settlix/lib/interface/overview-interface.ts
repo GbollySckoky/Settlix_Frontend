@@ -47,3 +47,24 @@ export interface ProviderHealthProps {
   loading: boolean;
   failed: boolean;
 }
+
+export interface PlatformAnalytics {
+  users: number;
+  merchants: number;
+  transactions: number;
+  successfulPayments: number;
+  failedPayments: number;
+}
+export interface PaymentAnalytics {
+  currency: string;
+  transactions: number;
+  successful: number;
+  failed: number;
+  pending: number;
+  grossVolume: string;
+  customers: number;
+}
+export interface AnalyticsProps extends PeriodProps {
+  totals: import("@tanstack/react-query").UseQueryResult<PlatformAnalytics>;
+  payments: import("@tanstack/react-query").UseQueryResult<PaymentAnalytics[]>;
+}

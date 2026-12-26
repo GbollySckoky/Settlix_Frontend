@@ -17,6 +17,17 @@ function period(length: number, now = new Date()) {
 }
 const options = { staleTime: 60000, retry: false };
 export default function useOverview(days: number) {
+  const analytics = useQuery({
+    ...options,
+    queryKey: ["overview", "analytics"],
+    queryFn: ({ signal }) => ClientHttps.analytics(signal),
+  });
+  const paymentAnalytics = useQuery({
+    ...options,
+    queryKey: ["overview", "paymentAnalytics", days],
+    queryFn: ({ signal }) =>
+      ClientHttps.paymentAnalytics(period(days).params, signal),
+  });
   const range = useQuery({
     ...options,
     queryKey: ["overview", "payments", days],
@@ -55,14 +66,24 @@ export default function useOverview(days: number) {
     queryKey: ["overview", "providers", days],
     queryFn: ({ signal }) => ClientHttps.providers(period(days).params, signal),
   });
-  return {
+  const queries = [
+    analytics,
+    paymentAnalytics,
     range,
     checks,
     merchants,
     users,
     providers,
-    errors: [range, checks, merchants, users, providers].filter(
-      (q) => q.isError,
-    ),
+  ];
+  return {
+    analytics,
+    paymentAnalytics,
+    failed: queries.every((q) => q.isError),
+    range,
+    checks,
+    merchants,
+    users,
+    providers,
+    errors: queries.filter((q) => q.isError),
   };
 }

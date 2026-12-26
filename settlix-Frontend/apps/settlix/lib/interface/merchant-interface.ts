@@ -48,3 +48,22 @@ export interface UpdateMerchantRouting {
   providerId: string;
   priority: number;
 }
+
+export interface MerchantUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  emailVerified: boolean;
+  isSuspended: boolean;
+  createdAt: string;
+}
+export interface AccessControlProps {
+  kind: "merchant" | "user";
+  id: string;
+  name: string;
+  suspended: boolean;
+}
+export interface MerchantActivityProps {
+  merchant: Merchant;
+}
