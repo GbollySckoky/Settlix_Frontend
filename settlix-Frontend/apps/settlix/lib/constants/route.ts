@@ -17,5 +17,6 @@ export const PrivateRoutes = {
   merchantUsers: "/users/members",
   users: "/users",
   payments: "/payments",
+  paymentAttempts: "/payments/attempts",
   merchants: "/merchants",
 };

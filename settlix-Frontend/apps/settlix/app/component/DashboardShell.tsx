@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import Sidebar from "@/app/component/Sidebar";
 import { sideBarData } from "@/app/component/data";
 import Header from "@/app/component/Header";
+import { useAdminIdentity } from "@/lib/hook/useStaff";
 
 const desktop = "(min-width: 768px)";
 
@@ -17,6 +18,7 @@ function subscribe(listener: () => void) {
 const items = sideBarData.flatMap(({ items }) => items);
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
+  const { data: admin } = useAdminIdentity();
   const pathname = usePathname();
   const params = useSearchParams();
   const section =
@@ -53,12 +55,14 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           if ((event.target as Element).closest("a")) setMobileOpen(false);
         }}
       >
-        <Sidebar activeSection={current?.slug ?? ""} />
+        <Sidebar activeSection={current?.slug ?? ""} admin={admin}/>
       </div>
       <div className="min-w-0 flex-1">
         <Header
           title={current?.title ?? "Overview"}
           sidebarOpen={open}
+          displayName={admin?.email}
+          role={admin?.role}
           onToggle={() =>
             wide ? setCollapsed(!collapsed) : setMobileOpen(!mobileOpen)
           }

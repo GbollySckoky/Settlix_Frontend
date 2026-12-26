@@ -260,6 +260,12 @@ export const ClientHttps = {
       signal,
     );
   },
+  paymentAttempts: (filters: PaymentAttemptParams = {}, signal?: AbortSignal) => {
+    const params = recordParams(filters);
+    if (filters.gateway) params.append("gateway", filters.gateway);
+    if (filters.status) params.append("status", filters.status);
+    return getPage<PaymentAttempt>(ENDPOINTURL.paymentAttempts, params, signal);
+  },
   allTransactions: (params: OverviewPeriod, signal: AbortSignal) =>
     list<Payment>(ENDPOINTURL.transactions, signal, params),
   reconciliations: (
