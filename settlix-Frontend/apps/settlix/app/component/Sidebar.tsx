@@ -9,17 +9,17 @@ export default function Sidebar({
   activeSection?: string;
 }) {
   return (
-    <aside className="sticky top-0 h-dvh w-54.5 shrink-0 overflow-y-auto bg-(--sidebar) px-3.75 py-6 text-white">
+    <aside className="sticky top-0 h-dvh w-56 shrink-0 overflow-y-auto bg-sidebar px-3.75 py-6 text-primary-foreground">
       <Link
         href="/"
-        className="ml-2.5 flex items-center gap-2.5 text-[26px] font-extrabold leading-8.5 tracking-tight"
+        className="ml-2.5 flex items-center gap-2.5 text-[26px] font-bold leading-8.5 tracking-tight"
       >
         <Logo />
         Settlix
       </Link>
 
-      {/* <div className="mt-7.5 flex h-13.75 items-center gap-2.5 rounded-[10px] bg-(--sidebar-panel) px-2.75 text-sm font-bold leading-4">
-        <span className="grid size-8.25 place-items-center rounded-[7px] bg-(--success-bg) text-xs text-(--success)">
+      {/* <div className="mt-7.5 flex h-13.75 items-center gap-2.5 rounded-[10px] bg-sidebar-border px-2.75 text-sm font-bold leading-4">
+        <span className="grid size-8.25 place-items-center rounded-[7px] bg-success-bg text-xs text-success">
           SA
         </span>
         <span>
@@ -27,7 +27,7 @@ export default function Sidebar({
           <br />
           admin
         </span>
-        <span className="ml-auto text-[10px] font-medium tracking-widest text-[#949db8]">
+        <span className="ml-auto text-[10px] font-medium tracking-widest text-sidebar-muted">
           HQ
         </span>
       </div> */}
@@ -35,10 +35,10 @@ export default function Sidebar({
       <nav aria-label="Admin" className="mt-7 space-y-7">
         {sideBarData.map(({ group, items }) => (
           <div key={group}>
-            <h2 className="mb-2.75 px-3 text-[10px] font-medium leading-3.25 tracking-[0.15em] text-[#949db8] uppercase">
+            <h2 className="mb-2 px-3 text-[11px] font-semibold leading-4 tracking-[0.12em] text-sidebar-muted uppercase">
               {group}
             </h2>
-            <ul className="space-y-0.75">
+            <ul className="space-y-1">
               {items.map(({ title, slug, href, icon, count }) => {
                 const active = activeSection === slug;
                 return (
@@ -47,10 +47,10 @@ export default function Sidebar({
                       href={href ?? (slug ? `/?section=${slug}` : "/")}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex h-10.5 items-center gap-3.25 rounded-[9px] px-3 text-sm font-medium transition-colors hover:bg-(--sidebar-hover) hover:text-white focus-visible:outline-2 focus-visible:outline-white",
+                        "flex h-11 items-center gap-3.25 rounded-[9px] px-3 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-sidebar-ring",
                         active
-                          ? "bg-(--primary) text-white"
-                          : "text-(--sidebar-text)",
+                          ? "bg-primary font-semibold text-primary-foreground"
+                          : "text-sidebar-foreground",
                       )}
                     >
                       <svg
@@ -68,7 +68,7 @@ export default function Sidebar({
                       </svg>
                       {title}
                       {count !== undefined && (
-                        <span className="ml-auto grid size-4.75 place-items-center rounded-md bg-[#ffcc75] text-xs text-[#402900]">
+                        <span className="ml-auto grid size-4.75 place-items-center rounded-md bg-sidebar-badge text-xs text-sidebar-badge-foreground">
                           {count}
                         </span>
                       )}

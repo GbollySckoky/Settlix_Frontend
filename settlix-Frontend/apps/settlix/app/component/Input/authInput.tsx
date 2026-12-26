@@ -16,7 +16,7 @@ export default function AuthInput({ value, onChange, name }: AuthInput) {
       <label htmlFor={name} className="block text-sm font-semibold">
         {password ? "Password" : "Email address"}
       </label>
-      <div className="mt-2 flex h-12 items-center rounded-[9px] border border-[#d6dbea] bg-white px-3.5 text-(--text-secondary) shadow-xs focus-within:border-(--primary) focus-within:ring-3 focus-within:ring-[#674ce81a]">
+      <div className="mt-2 flex h-12 items-center rounded-[9px] border border-input bg-card px-3.5 text-muted-foreground shadow-xs focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/10">
         <svg
           aria-hidden="true"
           width="18"
@@ -48,7 +48,7 @@ export default function AuthInput({ value, onChange, name }: AuthInput) {
           placeholder={
             password ? "Enter your password" : "Enter your email address"
           }
-          className="h-full min-w-0 flex-1 px-3 text-base text-(--text-primary) outline-none placeholder:text-[#838ba0] sm:text-sm"
+          className="h-full min-w-0 flex-1 px-3 text-base text-foreground outline-none placeholder:text-placeholder sm:text-sm"
           value={value}
           onChange={onChange}
         />
@@ -57,7 +57,7 @@ export default function AuthInput({ value, onChange, name }: AuthInput) {
             type="button"
             aria-label={visible ? "Hide password" : "Show password"}
             onClick={() => setVisible(!visible)}
-            className="-mr-2 grid size-9 cursor-pointer place-items-center rounded-md hover:text-(--primary)"
+            className="-mr-2 grid size-9 cursor-pointer place-items-center rounded-md hover:text-primary"
           >
             <svg
               aria-hidden="true"

@@ -11,7 +11,7 @@ export function VolumeSkeleton({ days }: PeriodProps) {
           <Skeleton key={i} className="h-3 w-8" />
         ))}
       </div>
-      <div className="relative flex flex-1 items-end justify-around border-b border-(--border)">
+      <div className="relative flex flex-1 items-end justify-around border-b border-border">
         {Array.from({ length: days }, (_, i) => (
           <Skeleton
             key={i}
@@ -50,7 +50,7 @@ export function ProviderSkeleton() {
 
 export function MerchantSkeleton() {
   return Array.from({ length: 5 }, (_, i) => (
-    <TableRow key={i} aria-hidden="true" className="border-t border-(--border)">
+    <TableRow key={i} aria-hidden="true" className="border-t border-border">
       {columns.map((column, index) => (
         <TableCell key={column} className="px-3 py-3.5">
           <div className="flex items-center gap-3">

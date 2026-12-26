@@ -33,7 +33,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="flex min-h-dvh bg-(--background)"
+      className="flex min-h-dvh bg-background"
       onKeyDown={(event) => {
         if (event.key === "Escape") setMobileOpen(false);
       }}
@@ -41,7 +41,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       {open && !wide && (
         <button
           aria-label="Close sidebar"
-          className="fixed inset-0 z-10 bg-black/40"
+          className="fixed inset-0 z-10 bg-overlay/40"
           onClick={() => setMobileOpen(false)}
         />
       )}

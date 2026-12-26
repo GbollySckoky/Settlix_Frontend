@@ -43,11 +43,13 @@ export const sideBarData: { group: string; items: SidebarItem[] }[] = [
       {
         title: "Providers",
         slug: "providers",
+        href: PrivateRoutes.providers,
         icon: "M4 4l4 5 M4 20 18 4 M12 4h6v6 M14 15l5 5 M13 20h6v-6",
       },
       {
         title: "Reconciliation",
         slug: "reconciliation",
+        href: PrivateRoutes.reconciliation,
         icon: "M5 3h14v18H5z M8 11l3 3 5-6",
       },
       {
