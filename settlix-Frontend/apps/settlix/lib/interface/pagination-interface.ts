@@ -48,5 +48,15 @@ export interface RecordDetailsProps {
   loading: boolean;
   error: unknown;
   retry: () => void;
-  fields: Record<string, string | null>;
+  fields: Record<string, import("react").ReactNode>;
+  children?: import("react").ReactNode;
+  backLabel?: string;
+}
+
+export interface RelatedRecordsProps<T> {
+  title: string;
+  columns: string[];
+  query: import("@tanstack/react-query").UseQueryResult<PaginatedResponse<T>>;
+  cells: (item: T) => import("react").ReactNode[];
+  onPageChange: (page: number) => void;
 }

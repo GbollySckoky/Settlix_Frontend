@@ -5,6 +5,7 @@ import {
 } from "@/app/features/overview/_components/RecordView";
 import type { WebhookTableProps } from "@/lib/interface/webhook-interface";
 import useRetryWebhook from "@/lib/hook/useRetryWebhook";
+import useRoleBased from "@/lib/hook/useRoleBased";
 
 export default function WebhookTable({
   jobs,
@@ -14,8 +15,10 @@ export default function WebhookTable({
   refresh,
 }: WebhookTableProps) {
   const retry = useRetryWebhook();
+  const { canAccess } = useRoleBased();
+  const canRetry = canAccess("webhooks.retry");
   const columns = ["Reference", "Gateway", "Job ID", "Attempts", "Received"];
-  if (state === "failed") columns.push("Action");
+  if (state === "failed" && canRetry) columns.push("Action");
   return (
     <RecordTable
       loading={loading}
@@ -30,7 +33,7 @@ export default function WebhookTable({
           job.id,
           job.attempts,
           dateTime(job.receivedAt),
-          ...(state === "failed"
+          ...(state === "failed" && canRetry
             ? [
                 <button
                   key={job.id}

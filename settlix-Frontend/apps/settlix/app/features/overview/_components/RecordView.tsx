@@ -21,6 +21,17 @@ export const recordLayout = "page-layout";
 export function recordHref(route: string, id: string, query: string) {
   return route + "/" + encodeURIComponent(id) + (query ? "?" + query : "");
 }
+export function recordLink(route: string, id: string | null, label = id) {
+  return id ? (
+    <Link
+      key={route + id}
+      href={recordHref(route, id, "")}
+      className="font-medium text-primary hover:underline"
+    >
+      {label || id}
+    </Link>
+  ) : null;
+}
 export function dateTime(value: string | null) {
   return value
     ? new Date(value).toLocaleString("en-GB", {
@@ -36,7 +47,8 @@ function RequestError({
   return (
     <div
       role="alert"
-      className="flex justify-between gap-4 px-5 text-sm text-destructive"
+      data-request-error=""
+      className="flex flex-col items-center gap-2 text-center px-5 text-sm text-destructive"
     >
       {getApiErrorMessage(error)}
       <button
@@ -109,6 +121,8 @@ export function RecordDetails({
   error,
   retry,
   fields,
+  children,
+  backLabel,
 }: RecordDetailsProps) {
   const query = useSearchParams().toString();
   return (
@@ -118,7 +132,7 @@ export function RecordDetails({
         className="inline-flex items-center gap-2 text-sm font-medium text-primary"
       >
         <ArrowLeft size={16} />
-        Back to {title.toLowerCase()}s
+        Back to {backLabel ?? title.toLowerCase() + "s"}
       </Link>
       <h1 className="page-title">{title} details</h1>
       <Card className="max-w-4xl border-border shadow-xs">
@@ -136,7 +150,9 @@ export function RecordDetails({
                   ))
                 : Object.entries(fields).map(([label, value]) => (
                     <div key={label}>
-                      <dt className="text-caption text-muted-foreground">{label}</dt>
+                      <dt className="text-caption text-muted-foreground">
+                        {label}
+                      </dt>
                       <dd className="mt-2 text-sm font-medium wrap-anywhere">
                         {value || "—"}
                       </dd>
@@ -146,6 +162,7 @@ export function RecordDetails({
           </CardContent>
         )}
       </Card>
+      {!loading && !error && children}
     </div>
   );
 }
