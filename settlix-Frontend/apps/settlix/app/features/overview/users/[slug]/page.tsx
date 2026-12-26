@@ -15,7 +15,7 @@ export default function UserDetailsPage({ params }: PageProps<"/users/[slug]">) 
   const query = useSearchParams().toString();
   const { data: user, isPending, error, refetch } = useCustomer(slug);
   return (
-    <div className="space-y-5 px-4 py-6 text-foreground sm:px-6 xl:px-9">
+    <div className="page-layout">
       <Link
         href={PrivateRoutes.users + (query ? "?" + query : "")}
         className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
@@ -23,7 +23,7 @@ export default function UserDetailsPage({ params }: PageProps<"/users/[slug]">) 
         <ArrowLeft size={16} />
         Back to users
       </Link>
-      <h1 className="text-[27px] font-bold tracking-tight">User details</h1>
+      <h1 className="page-title">User details</h1>
       <Card className="max-w-4xl border-border shadow-xs">
         {isPending ? (
           <CustomerDetailsSkeleton />
@@ -40,7 +40,7 @@ export default function UserDetailsPage({ params }: PageProps<"/users/[slug]">) 
                   {user.firstName?.[0]}
                   {user.lastName?.[0]}
                 </span>
-                <CardTitle className="text-xl wrap-anywhere">
+                <CardTitle className="wrap-anywhere">
                   {[user.firstName, user.lastName].filter(Boolean).join(" ") ||
                     user.email}
                 </CardTitle>
@@ -61,7 +61,7 @@ export default function UserDetailsPage({ params }: PageProps<"/users/[slug]">) 
                     ],
                   ].map(([label, value]) => (
                     <div key={label}>
-                      <dt className="text-xs text-muted-foreground">{label}</dt>
+                      <dt className="text-caption text-muted-foreground">{label}</dt>
                       <dd className="mt-2 font-medium wrap-anywhere">
                         {value || "—"}
                       </dd>

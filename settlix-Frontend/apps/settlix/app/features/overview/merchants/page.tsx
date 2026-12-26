@@ -1,4 +1,5 @@
 "use client";
+import ApplyFiltersButton from "@/app/features/overview/_components/ApplyFiltersButton";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -11,7 +12,6 @@ import {
   RecordTable,
   recordHref,
   recordLayout,
-  recordTitle,
   dateTime,
 } from "@/app/features/overview/_components/RecordView";
 
@@ -48,21 +48,19 @@ function Merchants() {
           placeholder="Search by business name"
           defaultValue={search}
           maxLength={100}
-          className="h-10 min-w-0 flex-1 basis-56 rounded-lg border border-border px-3"
+          className="h-10 min-w-0 flex-1 basis-56 rounded-lg border border-input px-3"
         />
         <select
           aria-label="Merchant status"
           name="status"
           defaultValue={status ?? ""}
-          className="h-10 rounded-lg border border-border px-3"
+          className="h-10 rounded-lg border border-input px-3"
         >
           <option value="">All statuses</option>
           <option value="ACTIVE">Active</option>
           <option value="SUSPENDED">Suspended</option>
         </select>
-        <button className="h-10 cursor-pointer rounded-lg bg-primary px-4 text-white">
-          Apply filters
-        </button>
+        <ApplyFiltersButton />
         <Link className="self-center text-primary" href={route}>
           Reset
         </Link>
@@ -104,7 +102,7 @@ function Merchants() {
 export default function MerchantsPage() {
   return (
     <div className={recordLayout}>
-      <h1 className={recordTitle}>Merchants</h1>
+      <h1 className="page-title">Merchants</h1>
       <Card className="border-border shadow-xs">
         <Suspense
           fallback={

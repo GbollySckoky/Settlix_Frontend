@@ -31,7 +31,7 @@ function AuditEntry() {
         <ArrowLeft size={16} />
         Back to audit logs
       </Link>
-      <h1 className="text-[27px] font-bold tracking-tight">Audit entry</h1>
+      <h1 className="page-title">Audit entry</h1>
       {isPending ? (
         <AuditDetailsSkeleton />
       ) : error ? (
@@ -40,7 +40,7 @@ function AuditEntry() {
         entry && (
           <Card className="border-border shadow-xs">
             <CardHeader>
-              <CardTitle className="text-xl wrap-anywhere">
+              <CardTitle className="wrap-anywhere">
                 {entry.action}
               </CardTitle>
             </CardHeader>
@@ -58,7 +58,7 @@ function AuditEntry() {
                   "Resource ID": entry.resourceId,
                 }).map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-xs text-muted-foreground">{label}</dt>
+                    <dt className="text-caption text-muted-foreground">{label}</dt>
                     <dd className="mt-2 text-sm font-medium wrap-anywhere">
                       {value ?? "—"}
                     </dd>
@@ -74,7 +74,7 @@ function AuditEntry() {
                     key={label}
                     className="min-w-0 rounded-lg border border-border bg-muted p-4"
                   >
-                    <h2 className="mb-3 text-sm font-semibold">{label}</h2>
+                    <h2 className="section-title mb-3">{label}</h2>
                     <pre className="max-h-96 overflow-auto text-xs leading-6 wrap-anywhere whitespace-pre-wrap">
                       {formatValue(value)}
                     </pre>
@@ -91,7 +91,7 @@ function AuditEntry() {
 
 export default function AuditEntryPage() {
   return (
-    <div className="space-y-5 px-4 py-6 text-foreground sm:px-6 xl:px-9">
+    <div className="page-layout">
       <Suspense fallback={<AuditDetailsSkeleton />}>
         <AuditEntry />
       </Suspense>

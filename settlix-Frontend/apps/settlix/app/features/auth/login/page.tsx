@@ -1,19 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import localFont from "next/font/local";
 import AuthInput from "@/app/component/Input/authInput";
 import Logo from "@/lib/constants/logo";
 import useLogin from "@/lib/hook/useLogin";
 
-const geist = localFont({
-  src: "../../../fonts/GeistVF.woff",
-  weight: "100 900",
-});
-
 function Wordmark() {
   return (
-    <div className="flex items-center gap-2.5 text-[27px] font-extrabold tracking-tight">
+    <div className="flex items-center gap-2.5 text-[26px] font-bold tracking-tight">
       <Logo />
       Settlix
     </div>
@@ -23,36 +17,34 @@ function Wordmark() {
 const LoginPage = () => {
   const { mutation } = useLogin();
   const [inputValue, setInputValue] = useState({
-    email: '',
-    password: ""
-  })
+    email: "",
+    password: "",
+  });
 
-  const handleChange = (e:  React.ChangeEvent<HTMLInputElement>) => {
-    const {name, value} = e.target;
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
     setInputValue((prev) => ({
-        ...prev,
-        [name]: value,
-    }))
-  }
+      ...prev,
+      [name]: value,
+    }));
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (mutation.isPending) return;
     // const fields = new FormData(event.currentTarget);
     const data = {
-        email: inputValue.email,
-        password: inputValue.password
-    }
+      email: inputValue.email,
+      password: inputValue.password,
+    };
     mutation.mutate(data);
-  }
+  };
 
   return (
-    <main
-      className={`${geist.className} grid min-h-dvh bg-white text-(--text-primary) lg:grid-cols-[46%_1fr]`}
-    >
-      <div className="hidden flex-col justify-between overflow-hidden bg-(--sidebar) bg-[url('/login-layers.svg')] bg-contain bg-center bg-no-repeat p-12 text-white lg:flex">
+    <main className="grid min-h-dvh bg-card text-foreground lg:grid-cols-[46%_1fr]">
+      <div className="hidden flex-col justify-between overflow-hidden bg-sidebar bg-[url('/login-layers.svg')] bg-contain bg-center bg-no-repeat p-12 text-primary-foreground lg:flex">
         <Wordmark />
-        <p className="text-xs text-(--sidebar-text)">
+        <p className="text-xs text-sidebar-foreground">
           © {new Date().getFullYear()} Settlix
         </p>
       </div>
@@ -61,7 +53,7 @@ const LoginPage = () => {
           <div className="mb-14 lg:hidden">
             <Wordmark />
           </div>
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.13em] text-(--primary) uppercase">
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.13em] text-primary uppercase">
             <svg
               aria-hidden="true"
               width="17"
@@ -76,44 +68,48 @@ const LoginPage = () => {
             </svg>
             Admin portal
           </div>
-          <h1 className="mt-4 text-[34px] leading-tight font-bold tracking-[-0.04em]">
+          <h1 className="page-title mt-4">
             Welcome back
           </h1>
-          <p className="mt-2 text-[15px] text-(--text-secondary)">
+          <p className="mt-2 text-[15px] text-muted-foreground">
             Sign in to manage your Settlix platform.
           </p>
-          <form method="post" onSubmit={handleSubmit} className="mt-9 space-y-5">
-            <AuthInput 
-                name="email"
-                value={inputValue.email}
-                onChange={handleChange}
+          <form
+            method="post"
+            onSubmit={handleSubmit}
+            className="mt-9 space-y-5"
+          >
+            <AuthInput
+              name="email"
+              value={inputValue.email}
+              onChange={handleChange}
             />
-            <AuthInput 
-                name="password"
-                value={inputValue.password}
-                onChange={handleChange} 
+            <AuthInput
+              name="password"
+              value={inputValue.password}
+              onChange={handleChange}
             />
             <button
               disabled={mutation.isPending}
               type="submit"
-              className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[9px] bg-(--primary) text-[15px] font-semibold text-white transition-colors hover:bg-(--sidebar-hover) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--primary) disabled:cursor-wait disabled:opacity-75"
+              className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[9px] bg-primary text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-75"
             >
               {mutation.isPending && (
                 <span
                   aria-hidden="true"
-                  className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                  className="size-4 animate-spin rounded-full border-2 border-primary-foreground/40 border-t-primary-foreground"
                 />
               )}
               {mutation.isPending ? "Signing in…" : "Sign in"}
             </button>
           </form>
-          <p className="mt-7 text-center text-[13px] text-(--text-secondary)">
+          <p className="mt-7 text-center text-caption text-muted-foreground">
             Need access? Contact your administrator.
           </p>
         </div>
       </section>
     </main>
   );
-}
+};
 
-export default LoginPage
+export default LoginPage;

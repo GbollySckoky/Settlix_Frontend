@@ -11,7 +11,6 @@ import {
   RecordTable,
   recordHref,
   recordLayout,
-  recordTitle,
   dateTime,
 } from "@/app/features/overview/_components/RecordView";
 
@@ -60,7 +59,7 @@ function Payments() {
 export default function PaymentsPage() {
   return (
     <div className={recordLayout}>
-      <h1 className={recordTitle}>Payments</h1>
+      <h1 className="page-title">Payments</h1>
       <Card className="border-border shadow-xs">
         <Suspense
           fallback={

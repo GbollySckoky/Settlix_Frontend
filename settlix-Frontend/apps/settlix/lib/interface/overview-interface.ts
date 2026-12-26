@@ -1,3 +1,5 @@
+import type { Provider } from "@/lib/interface/provider-interface";
+export type { Provider } from "@/lib/interface/provider-interface";
 export type { Payment } from "@/lib/interface/payment-interface";
 export type Check = {
   merchantId: string;
@@ -5,14 +7,6 @@ export type Check = {
   expectedCurrency: string;
 };
 export type Owner = { id: string; firstName: string; lastName: string };
-export type Provider = {
-  gateway: string;
-  attempts: number;
-  successful: number;
-  failed: number;
-  lastAttemptAt: string | null;
-};
-
 export interface OverviewPeriod {
   from: string;
   to: string;

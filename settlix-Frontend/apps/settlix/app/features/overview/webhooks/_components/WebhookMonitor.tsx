@@ -26,7 +26,7 @@ export default function WebhookMonitor() {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[27px] font-bold tracking-tight">Webhooks</h1>
+        <h1 className="page-title">Webhooks</h1>
         <button
           type="button"
           disabled={isFetching}
@@ -42,7 +42,7 @@ export default function WebhookMonitor() {
       </div>
       {data?.mode === "inline" ? (
         <Card className="gap-2 border-border px-6 shadow-xs">
-          <h2 className="font-semibold">Inline processing</h2>
+          <h2 className="section-title">Inline processing</h2>
           <p className="text-sm text-muted-foreground">
             Webhooks are processed immediately. Queue history and retries are
             unavailable in this mode.
@@ -52,7 +52,7 @@ export default function WebhookMonitor() {
         <>
           {!error && <WebhookStates state={state} counts={data?.counts} />}
           <Card className="gap-5 border-border shadow-xs">
-            <h2 className="px-5 font-semibold first-letter:uppercase">
+            <h2 className="section-title px-5 first-letter:uppercase">
               {state} jobs
             </h2>
             <WebhookTable

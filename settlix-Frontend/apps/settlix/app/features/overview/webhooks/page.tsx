@@ -4,7 +4,7 @@ import WebhookMonitor from "@/app/features/overview/webhooks/_components/Webhook
 
 export default function WebhooksPage() {
   return (
-    <div className="space-y-5 px-4 py-6 text-foreground sm:px-6 xl:px-9">
+    <div className="page-layout">
       <Suspense
         fallback={
           <>
