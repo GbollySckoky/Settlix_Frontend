@@ -1,5 +1,5 @@
 {
-  "name": "web",
+  "name": "merchant",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -14,9 +14,12 @@
     "@repo/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
     "axios": "^1.22.0",
+    "clx": "^1.0.0",
     "next": "16.3.8",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "react-toastify": "^11.2.0",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
@@ -27,6 +30,7 @@
     "@types/react-dom": "19.2.5",
     "eslint": "10.9.1",
     "postcss": "^8.5.23",
+    "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
     "typescript": "7.0.2"
   }
