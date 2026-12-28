@@ -197,7 +197,7 @@ export default function OverviewPage() {
           <section aria-busy={loading} key={title} className={panel}>
             <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
               {title}
-              <span className="grid size-[33px] shrink-0 place-items-center rounded-[7px] bg-accent text-primary">
+              <span className="grid size-8.25 shrink-0 place-items-center rounded-[7px] bg-accent text-primary">
                 <Icon size={17} />
               </span>
             </div>

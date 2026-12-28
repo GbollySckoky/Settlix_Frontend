@@ -19,14 +19,18 @@ const sidebarItems = sideBarData.flatMap(({ items }) => items);
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const current = sidebarItems.find(({ href }) => href === pathname);
+  const current = sidebarItems.find(
+    ({ href }) => href === pathname || (href !== "/" && pathname.startsWith(`${href}/`)),
+  );
   const title =
     current?.title ??
     (pathname.startsWith("/merchants/")
       ? "Merchant details"
       : pathname.startsWith("/merchants")
         ? "Merchants"
-        : "Overview");
+        : pathname.startsWith("/audit-logs/")
+          ? "Audit log details"
+          : "Overview");
   const wide = useSyncExternalStore(
     subscribe,
     () => window.matchMedia(desktop).matches,
