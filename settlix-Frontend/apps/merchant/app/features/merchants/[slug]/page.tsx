@@ -18,6 +18,7 @@ import {
   useMerchant,
   useMerchantMembers,
 } from "@/lib/hooks/useMerchantManagement";
+import { useActiveMerchant } from "@/lib/hooks/useActiveMerchant";
 
 const merchantRoles = ["OWNER", "ADMIN", "DEVELOPER", "FINANCE", "VIEWER"] as const;
 
@@ -33,7 +34,8 @@ function joinedDate(value?: string) {
 
 export default function MerchantDetailFeature() {
   const { slug } = useParams<{ slug: string }>();
-  const merchantId = slug;
+  const { merchantId: activeMerchantId } = useActiveMerchant();
+  const merchantId = activeMerchantId || slug;
   const merchant = useMerchant(merchantId);
   const members = useMerchantMembers(merchantId);
   const invite = useInviteMerchantMember(merchantId);

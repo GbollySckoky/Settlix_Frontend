@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Sidebar from "@/app/components/Sidebar";
 import Header from "@/app/components/Header";
 import { sideBarData } from "@/app/components/data";
+import { ActiveMerchantProvider } from "@/lib/hooks/useActiveMerchant";
 
 const desktop = "(min-width: 768px)";
 
@@ -36,6 +37,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const open = wide ? !collapsed : mobileOpen;
 
   return (
+    <ActiveMerchantProvider>
     <div
       className="flex min-h-dvh bg-background"
       onKeyDown={(event) => {
@@ -70,5 +72,6 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         <main>{children}</main>
       </div>
     </div>
+    </ActiveMerchantProvider>
   );
 }
