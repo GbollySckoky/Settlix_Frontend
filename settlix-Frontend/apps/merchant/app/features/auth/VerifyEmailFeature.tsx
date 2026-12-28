@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import { AuthPageSkeleton } from "@/app/components/AuthPageSkeleton";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AuthField } from "@/app/components/AuthField";
@@ -39,5 +40,5 @@ function VerifyEmailForm() {
 }
 
 export default function VerifyEmailPage() {
-  return <Suspense fallback={<main className="min-h-dvh bg-card" />}><VerifyEmailForm /></Suspense>;
+  return <Suspense fallback={<AuthPageSkeleton />}><VerifyEmailForm /></Suspense>;
 }

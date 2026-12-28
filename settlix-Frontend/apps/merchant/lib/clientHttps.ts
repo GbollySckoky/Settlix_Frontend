@@ -12,6 +12,12 @@ import type {
 } from "@/lib/interfaces/auth-interface";
 import type {
   AcceptMerchantInvitationRequest,
+  AuditLog,
+  AuditLogFilters,
+  AuditLogsResponse,
+  CustomerDetails,
+  CustomerFilters,
+  CustomersResponse,
   CreateMerchantRequest,
   InviteMerchantMemberInput,
   Merchant,
@@ -19,6 +25,10 @@ import type {
   MerchantInvitation,
   MerchantListResponse,
   MerchantMembersResponse,
+  MerchantProvider,
+  MerchantProvidersResponse,
+  RegisterProviderRequest,
+  UpdateProviderStatusRequest,
 } from "@/lib/interfaces/merchant-interface";
 
 export const ClientHttps = {
@@ -114,6 +124,98 @@ export const ClientHttps = {
       MERCHANT_URL.acceptInvitation,
       payload,
       { headers: { Authorization: false } },
+    );
+    return data;
+  },
+  auditLogs: async (
+    merchantId: string,
+    filters: AuditLogFilters = {},
+    signal?: AbortSignal,
+  ) => {
+    const params: Record<string, string> = {
+      page: String(filters.page ?? 1),
+      limit: String(filters.limit ?? 20),
+    };
+
+    for (const key of ["action", "actorId", "resourceId", "from", "to"] as const) {
+      const value = filters[key]?.trim();
+      if (value) params[key] = value;
+    }
+
+    const { data } = await api.get<AuditLogsResponse>(
+      MERCHANT_URL.auditLogs(merchantId),
+      { params, signal },
+    );
+    return data;
+  },
+  auditLog: async (merchantId: string, logId: string, signal?: AbortSignal) => {
+    const { data } = await api.get<MerchantApiResponse<AuditLog>>(
+      MERCHANT_URL.auditLog(merchantId, logId),
+      { signal },
+    );
+    return data.data;
+  },
+  customers: async (
+    merchantId: string,
+    filters: CustomerFilters = {},
+    signal?: AbortSignal,
+  ) => {
+    const params: Record<string, string> = {
+      page: String(filters.page ?? 1),
+      limit: String(filters.limit ?? 20),
+    };
+
+    for (const key of ["email", "phone", "search", "createdFrom", "createdTo"] as const) {
+      const value = filters[key]?.trim();
+      if (value) params[key] = value;
+    }
+
+    const { data } = await api.get<CustomersResponse>(
+      MERCHANT_URL.customers(merchantId),
+      { params, signal },
+    );
+    return data;
+  },
+  customerByEmail: async (
+    merchantId: string,
+    email: string,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantApiResponse<CustomerDetails>>(
+      MERCHANT_URL.customerByEmail(merchantId),
+      { params: { email }, signal },
+    );
+    return data.data;
+  },
+  customer: async (
+    merchantId: string,
+    customerId: string,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantApiResponse<CustomerDetails>>(
+      MERCHANT_URL.customer(merchantId, customerId),
+      { signal },
+    );
+    return data.data;
+  },
+  providers: async (merchantId: string, signal?: AbortSignal) => {
+    const { data } = await api.get<MerchantProvidersResponse>(
+      MERCHANT_URL.providers(merchantId),
+      { signal },
+    );
+    return data.data;
+  },
+  registerProvider: async (merchantId: string, payload: RegisterProviderRequest) => {
+    const { data } = await api.post<MerchantApiResponse<MerchantProvider>>(
+      MERCHANT_URL.providers(merchantId),
+      payload,
+    );
+    return data;
+  },
+  updateProviderStatus: async ({ merchantId, id, isActive }: UpdateProviderStatusRequest) => {
+    const { data } = await api.patch<MerchantApiResponse<MerchantProvider>>(
+      MERCHANT_URL.provider(merchantId, id),
+      { isActive },
     );
     return data;
   },

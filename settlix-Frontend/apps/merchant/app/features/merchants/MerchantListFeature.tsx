@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { MerchantRowsSkeleton } from "@/components/ui/MerchantSkeletons";
 import { getApiErrorMessage } from "@/lib/api";
 import { useCreateMerchant, useMerchants } from "@/lib/hooks/useMerchantManagement";
 
@@ -70,13 +71,7 @@ export default function MerchantListFeature() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {merchants.isPending && (
-              <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
-                  Loading merchants…
-                </TableCell>
-              </TableRow>
-            )}
+            {merchants.isPending && <MerchantRowsSkeleton />}
             {merchants.error && (
               <TableRow>
                 <TableCell colSpan={6} className="py-8 text-center">

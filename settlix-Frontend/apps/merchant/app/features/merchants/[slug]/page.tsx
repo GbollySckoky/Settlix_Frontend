@@ -11,6 +11,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  MerchantDetailsSkeleton,
+  MerchantMemberRowsSkeleton,
+} from "@/components/ui/MerchantSkeletons";
 import { getApiErrorMessage } from "@/lib/api";
 import type { MerchantMemberRole } from "@/lib/interfaces/merchant-interface";
 import {
@@ -56,7 +60,7 @@ export default function MerchantDetailFeature() {
   }
 
   if (merchant.isPending) {
-    return <div className="page-layout text-sm text-muted-foreground">Loading merchant…</div>;
+    return <MerchantDetailsSkeleton />;
   }
   if (merchant.error || !merchant.data) {
     return (
@@ -126,7 +130,7 @@ export default function MerchantDetailFeature() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {members.isPending && <TableRow><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">Loading members…</TableCell></TableRow>}
+            {members.isPending && <MerchantMemberRowsSkeleton />}
             {members.error && <TableRow><TableCell colSpan={4} className="py-8 text-center text-destructive">{getApiErrorMessage(members.error)}</TableCell></TableRow>}
             {!members.isPending && !members.error && members.data?.data.length === 0 && (
               <TableRow><TableCell colSpan={4} className="py-8 text-center text-muted-foreground">No members found.</TableCell></TableRow>
