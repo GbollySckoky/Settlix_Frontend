@@ -1,18 +1,12 @@
 import axios from "axios";
+import { clearAccessToken, getAccessToken } from "@/lib/constants/storage";
 
-type ApiOptions = {
-  getAccessToken?: () => string | null | undefined;
-  onUnauthorized?: () => void;
-};
 
 // Create a separate client per server request when using user credentials.
-export function createApi({ getAccessToken, onUnauthorized }: ApiOptions = {}) {
+export function createApi() {
   const client = axios.create({
-    baseURL:
-      (typeof window === "undefined" && process.env.BASE_URL) ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "/api",
-    timeout: 15000,
+    baseURL: "https://settflix.onrender.com/api/v1",
+    // timeout: 15000,
     headers: { Accept: "application/json" },
   });
 
@@ -31,9 +25,22 @@ export function createApi({ getAccessToken, onUnauthorized }: ApiOptions = {}) {
     return config;
   });
 
+  // A late 401 from an older session must not clear a newer token.
   client.interceptors.response.use(undefined, (error: unknown) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
-      onUnauthorized?.();
+      const token = getAccessToken();
+      if (
+        token &&
+        error.config?.headers.get("Authorization") === `Bearer ${token}`
+      ) {
+        clearAccessToken();
+        if (
+          typeof window !== "undefined" &&
+          window.location.pathname !== "/auth/login"
+        ) {
+          window.location.replace("/auth/login");
+        }
+      }
     }
     return Promise.reject(error);
   });
