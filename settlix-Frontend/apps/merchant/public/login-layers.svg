@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 640" fill="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#6343ee" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#6343ee" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="face" x2=".85" y2="1">
+      <stop stop-color="#c5baff"/><stop offset=".5" stop-color="#8669ff"/><stop offset="1" stop-color="#5031ce"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#917bff"/><stop offset=".48" stop-color="#6945ef"/><stop offset=".52" stop-color="#4225be"/><stop offset="1" stop-color="#301d99"/>
+    </linearGradient>
+    <pattern id="grid" width="96" height="52" patternUnits="userSpaceOnUse">
+      <path d="M0 26 48 0l48 26-48 26Z" stroke="#a89aff" stroke-opacity=".16"/>
+    </pattern>
+    <path id="tile" d="M-156 10Q-174 0-156-10L-18-85Q0-95 18-85L156-10Q174 0 156 10L18 85Q0 95-18 85Z"/>
+    <g id="layer">
+      <path fill="url(#edge)" d="M-165 0v16q0 5 9 10L-18 101q18 10 36 0l138-75q9-5 9-10V0Z"/>
+      <use xlink:href="#tile" fill="url(#face)" stroke="#c8bdff" stroke-width="2"/>
+    </g>
+  </defs>
+  <circle cx="320" cy="320" r="320" fill="url(#halo)"/>
+  <circle cx="320" cy="320" r="316" fill="url(#grid)" opacity=".55"/>
+  <g stroke="#a794ff" stroke-width="1.5">
+    <path d="m74 240 246 134 230-125M120 445l200-109 199 108" stroke-dasharray="5 6"/>
+    <g fill="#cfc6ff" stroke="#5943bc" stroke-width="5">
+      <circle cx="74" cy="240" r="6"/><circle cx="550" cy="249" r="6"/>
+      <circle cx="120" cy="445" r="6"/><circle cx="519" cy="444" r="6"/>
+    </g>
+  </g>
+  <g transform="translate(320 312)">
+    <use xlink:href="#tile" y="128" stroke="#907aff" stroke-opacity=".6"/>
+    <use xlink:href="#layer" y="78" opacity=".5"/>
+    <use xlink:href="#layer" opacity=".8"/>
+    <use xlink:href="#layer" y="-78"/>
+    <g transform="translate(0 -78) matrix(2.6 1.4 -2.6 1.4 0 0) translate(-16 -17)" fill="white">
+      <path d="M9 2H32L25 12H2Z M2 14H25L30 21H7Z M7 23H30L23 33H0Z"/>
+    </g>
+  </g>
+</svg>
