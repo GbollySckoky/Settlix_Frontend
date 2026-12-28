@@ -1,0 +1,77 @@
+export type SidebarItem = {
+  title: string;
+  slug: string;
+  href: string;
+  icon: string;
+};
+
+export type SidebarGroup = {
+  group: string;
+  items: SidebarItem[];
+};
+
+export const sideBarData: SidebarGroup[] = [
+  {
+    group: "Workspace",
+    items: [
+      {
+        title: "Overview",
+        slug: "overview",
+        href: "/",
+        icon: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+      },
+      {
+        title: "Payments",
+        slug: "payments",
+        href: "/payments",
+        icon: "M3 7h17l-4-4 M21 17H4l4 4",
+      },
+      {
+        title: "Customers",
+        slug: "customers",
+        href: "/customers",
+        icon: "M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M18 4q6 3 0 6 M3 20q1-11 16 0",
+      },
+    ],
+  },
+  {
+    group: "Orchestration",
+    items: [
+      {
+        title: "Providers",
+        slug: "providers",
+        href: "/providers",
+        icon: "M3 9l9-6 9 6z M6 12v6 M12 12v6 M18 12v6 M3 21h18",
+      },
+      {
+        title: "Routing",
+        slug: "routing",
+        href: "/routing",
+        icon: "M4 5h7V3l4 4-4 4V9H7v6 M20 19h-7v2l-4-4 4-4v2h4v-6",
+      },
+      {
+        title: "Reconciliation",
+        slug: "reconciliation",
+        href: "/reconciliation",
+        icon: "M5 3h14v18H5z M8 11l3 3 5-6",
+      },
+    ],
+  },
+  {
+    group: "System",
+    items: [
+      {
+        title: "Webhooks",
+        slug: "webhooks",
+        href: "/webhooks",
+        icon: "M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18",
+      },
+      {
+        title: "Settings",
+        slug: "settings",
+        href: "/settings",
+        icon: "M4 7h16 M4 17h16 M9 4v6 M15 14v6",
+      },
+    ],
+  },
+];
