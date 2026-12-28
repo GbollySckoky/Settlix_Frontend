@@ -19,6 +19,13 @@ const sidebarItems = sideBarData.flatMap(({ items }) => items);
 export default function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const current = sidebarItems.find(({ href }) => href === pathname);
+  const title =
+    current?.title ??
+    (pathname.startsWith("/merchants/")
+      ? "Merchant details"
+      : pathname.startsWith("/merchants")
+        ? "Merchants"
+        : "Overview");
   const wide = useSyncExternalStore(
     subscribe,
     () => window.matchMedia(desktop).matches,
@@ -50,11 +57,11 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           if ((event.target as Element).closest("a")) setMobileOpen(false);
         }}
       >
-        <Sidebar activeSection={current?.slug ?? "overview"} />
+        <Sidebar activeSection={current?.slug ?? ""} />
       </div>
       <div className={`min-w-0 flex-1 ${wide && open ? "md:pl-56" : ""}`}>
         <Header
-          title={current?.title ?? "Overview"}
+          title={title}
           sidebarOpen={open}
           onToggle={() =>
             wide ? setCollapsed((value) => !value) : setMobileOpen((value) => !value)

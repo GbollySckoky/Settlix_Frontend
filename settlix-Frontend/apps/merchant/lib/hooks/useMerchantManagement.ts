@@ -1,0 +1,83 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
+import { getApiErrorMessage } from "@/lib/api";
+import { ClientHttps } from "@/lib/clientHttps";
+import type {
+  CreateMerchantRequest,
+  InviteMerchantMemberRequest,
+} from "@/lib/interfaces/merchant-interface";
+
+export function useMerchants() {
+  return useQuery({
+    queryKey: ["merchants", "list"],
+    queryFn: ({ signal }) => ClientHttps.merchants(signal),
+    retry: false,
+  });
+}
+
+export function useMerchant(merchantId: string) {
+  return useQuery({
+    queryKey: ["merchants", "detail", merchantId],
+    queryFn: ({ signal }) => ClientHttps.merchant(merchantId, signal),
+    enabled: Boolean(merchantId),
+    retry: false,
+  });
+}
+
+export function useMerchantMembers(merchantId: string) {
+  return useQuery({
+    queryKey: ["merchants", "members", merchantId],
+    queryFn: ({ signal }) => ClientHttps.merchantMembers(merchantId, signal),
+    enabled: Boolean(merchantId),
+    retry: false,
+  });
+}
+
+export function useCreateMerchant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["merchants", "create"],
+    mutationFn: (payload: CreateMerchantRequest) =>
+      ClientHttps.createMerchant(payload),
+    retry: false,
+    onSuccess: async (response) => {
+      toast.success(response.message || "Merchant created.");
+      await queryClient.invalidateQueries({ queryKey: ["merchants", "list"] });
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}
+
+export function useInviteMerchantMember(merchantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["merchants", "invite", merchantId],
+    mutationFn: (payload: InviteMerchantMemberRequest) =>
+      ClientHttps.inviteMerchantMember({ merchantId, ...payload }),
+    retry: false,
+    onSuccess: async (response) => {
+      toast.success(response.message || "Invitation sent.");
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["merchants", "members", merchantId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["merchants", "invitations", merchantId],
+        }),
+      ]);
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}
+
+export function useAcceptMerchantInvitation() {
+  return useMutation({
+    mutationKey: ["merchants", "accept-invitation"],
+    mutationFn: ClientHttps.acceptMerchantInvitation,
+    retry: false,
+    onSuccess: (response) => {
+      toast.success(response.message || "Invitation accepted.");
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}

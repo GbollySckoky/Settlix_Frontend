@@ -12,6 +12,21 @@ export default function Sidebar({ activeSection }: { activeSection: string }) {
         <MerchantLogo />
       </Link>
 
+      <Link
+        href="/merchants"
+        className="mx-1 mt-7 flex items-center gap-3 rounded-2xl bg-[var(--sidebar-panel)] p-3.5 hover:bg-sidebar-accent"
+      >
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-success-bg text-sm font-bold text-success">
+          M
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-primary-foreground">
+          Merchant account
+        </span>
+        <span className="text-xs font-medium tracking-wider text-sidebar-muted">
+          ME
+        </span>
+      </Link>
+
       <nav aria-label="Merchant" className="mt-9 space-y-8">
         {sideBarData.map(({ group, items }) => (
           <section key={group}>
