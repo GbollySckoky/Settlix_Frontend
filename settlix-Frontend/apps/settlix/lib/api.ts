@@ -35,6 +35,12 @@ export function createApi() {
         error.config?.headers.get("Authorization") === `Bearer ${token}`
       ) {
         clearAccessToken();
+        if (
+          typeof window !== "undefined" &&
+          window.location.pathname !== "/auth/login"
+        ) {
+          window.location.replace("/auth/login");
+        }
       }
     }
     return Promise.reject(error);

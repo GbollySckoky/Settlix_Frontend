@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import { AuthPageSkeleton } from "@/app/components/AuthPageSkeleton";
 import { useSearchParams } from "next/navigation";
 import { AuthField } from "@/app/components/AuthField";
 import { AuthFrame } from "@/app/components/AuthFrame";
@@ -64,7 +65,7 @@ function AcceptInvitationForm() {
 
 export default function AcceptInvitationFeature() {
   return (
-    <Suspense fallback={<main className="min-h-dvh bg-card" />}>
+    <Suspense fallback={<AuthPageSkeleton />}>
       <AcceptInvitationForm />
     </Suspense>
   );

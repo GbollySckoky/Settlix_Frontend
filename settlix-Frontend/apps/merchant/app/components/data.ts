@@ -67,6 +67,12 @@ export const sideBarData: SidebarGroup[] = [
         icon: "M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18",
       },
       {
+        title: "Audit logs",
+        slug: "audit-logs",
+        href: "/audit-logs",
+        icon: "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01",
+      },
+      {
         title: "Settings",
         slug: "settings",
         href: "/settings",

@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState, type FormEvent } from "react";
+import { AuthPageSkeleton } from "@/app/components/AuthPageSkeleton";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AuthField } from "@/app/components/AuthField";
@@ -47,5 +48,5 @@ function ResetPasswordForm() {
 }
 
 export default function ResetPasswordPage() {
-  return <Suspense fallback={<main className="min-h-dvh bg-card" />}><ResetPasswordForm /></Suspense>;
+  return <Suspense fallback={<AuthPageSkeleton />}><ResetPasswordForm /></Suspense>;
 }

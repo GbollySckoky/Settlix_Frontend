@@ -80,3 +80,90 @@ export interface MerchantMembersResponse {
     totalPages: number;
   };
 }
+
+export interface AuditLog {
+  id: string;
+  merchantId: string;
+  action: string;
+  actorType: string;
+  actorId: string | null;
+  resourceId: string;
+  previous: string | null;
+  current: string | null;
+  createdAt: string;
+}
+
+export interface AuditLogFilters {
+  page?: number;
+  limit?: number;
+  action?: string;
+  actorId?: string;
+  resourceId?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface AuditLogsResponse {
+  data: AuditLog[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface Customer {
+  id: string;
+  merchantId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface CustomerDetails extends Customer {
+  phone: string | null;
+}
+
+export interface CustomerFilters {
+  page?: number;
+  limit?: number;
+  email?: string;
+  phone?: string;
+  search?: string;
+  createdFrom?: string;
+  createdTo?: string;
+}
+
+export interface CustomersResponse {
+  data: Customer[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface MerchantProvider {
+  id: string;
+  merchantId: string;
+  provider: string;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export interface MerchantProvidersResponse {
+  data: MerchantProvider[];
+}
+
+export interface RegisterProviderRequest {
+  provider: string;
+}
+
+export interface UpdateProviderStatusRequest {
+  merchantId: string;
+  id: string;
+  isActive: boolean;
+}
