@@ -1,9 +1,12 @@
+"use client"
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/lib/api";
 import { ClientHttps } from "@/lib/clientHttps";
 import type { AuthResponse } from "@/lib/interfaces/auth-interface";
 import { getAccessToken, setAccessToken } from "@/lib/constants/storage";
+import { useRouter } from "next/navigation";
+
 
 function useAuthMutation<TVariables>(
   mutationKey: string,
@@ -36,6 +39,7 @@ export function useResendVerification() {
 }
 
 export function useLogin() {
+  const router = useRouter()
   const mutation = useMutation({
     mutationKey: ["login"],
     mutationFn: ClientHttps.login,
@@ -58,6 +62,7 @@ export function useLogin() {
       }
 
       toast.success(response.message || "Sign-in successful.");
+      router.replace('/')
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error));

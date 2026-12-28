@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import type { FormEvent } from "react";
-import { AuthField, AuthFrame, authButtonClass, authLinkClass } from "@/app/components/AuthFrame";
+import { AuthField } from "@/app/components/AuthField";
+import { AuthFrame } from "@/app/components/AuthFrame";
+import { authButtonClass, authLinkClass } from "@/app/components/authStyles";
 import { useLogin } from "@/lib/hooks/useAuth";
 
 export default function LoginPage() {
