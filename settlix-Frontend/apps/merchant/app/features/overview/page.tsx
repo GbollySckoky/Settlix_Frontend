@@ -1,11 +1,7 @@
-import React from 'react'
-
-const Page = () => {
+export default function OverviewPage() {
   return (
-    <div>
-      
+    <div className="page-layout">
+      <h1 className="page-title">Overview</h1>
     </div>
-  )
+  );
 }
-
-export default Page

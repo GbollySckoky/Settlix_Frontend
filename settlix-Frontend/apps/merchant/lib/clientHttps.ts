@@ -10,6 +10,16 @@ import type {
   SignupRequest,
   VerifyEmailRequest,
 } from "@/lib/interfaces/auth-interface";
+import type {
+  AcceptMerchantInvitationRequest,
+  CreateMerchantRequest,
+  InviteMerchantMemberInput,
+  Merchant,
+  MerchantApiResponse,
+  MerchantInvitation,
+  MerchantListResponse,
+  MerchantMembersResponse,
+} from "@/lib/interfaces/merchant-interface";
 
 export const ClientHttps = {
   signup: async (payload: SignupRequest) => {
@@ -55,6 +65,53 @@ export const ClientHttps = {
   resetPassword: async (payload: ResetPasswordRequest) => {
     const { data } = await api.post<AuthResponse>(
       MERCHANT_URL.resetPassword,
+      payload,
+      { headers: { Authorization: false } },
+    );
+    return data;
+  },
+  merchants: async (signal?: AbortSignal) => {
+    const { data } = await api.get<MerchantListResponse>(MERCHANT_URL.merchants, {
+      signal,
+    });
+    return data;
+  },
+  merchant: async (merchantId: string, signal?: AbortSignal) => {
+    const { data } = await api.get<MerchantApiResponse<Merchant>>(
+      MERCHANT_URL.merchant(merchantId),
+      { signal },
+    );
+    return data.data;
+  },
+  createMerchant: async (payload: CreateMerchantRequest) => {
+    const { data } = await api.post<MerchantApiResponse<Merchant>>(
+      MERCHANT_URL.merchants,
+      payload,
+    );
+    return data;
+  },
+  merchantMembers: async (merchantId: string, signal?: AbortSignal) => {
+    const { data } = await api.get<MerchantMembersResponse>(
+      MERCHANT_URL.members(merchantId),
+      { signal },
+    );
+    return data;
+  },
+  inviteMerchantMember: async ({
+    merchantId,
+    ...payload
+  }: InviteMerchantMemberInput) => {
+    const { data } = await api.post<MerchantApiResponse<MerchantInvitation>>(
+      MERCHANT_URL.invite(merchantId),
+      payload,
+    );
+    return data;
+  },
+  acceptMerchantInvitation: async (
+    payload: AcceptMerchantInvitationRequest,
+  ) => {
+    const { data } = await api.post<MerchantApiResponse<unknown>>(
+      MERCHANT_URL.acceptInvitation,
       payload,
       { headers: { Authorization: false } },
     );

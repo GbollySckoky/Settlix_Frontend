@@ -1,11 +1,6 @@
-import React from 'react'
+import type { ReactNode } from "react";
+import DashboardShell from "@/app/components/DashboardShell";
 
-const OverviewLayout = ({children}:{children: React.ReactNode}) => {
-  return (
-    <div>
-        {children}
-    </div>
-  )
+export default function OverviewLayout({ children }: { children: ReactNode }) {
+  return <DashboardShell>{children}</DashboardShell>;
 }
-
-export default OverviewLayout
