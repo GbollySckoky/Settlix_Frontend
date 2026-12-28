@@ -3,7 +3,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AuthField, AuthFrame, authButtonClass, authLinkClass } from "@/app/components/AuthFrame";
+import { AuthField } from "@/app/components/AuthField";
+import { AuthFrame } from "@/app/components/AuthFrame";
+import { authButtonClass, authLinkClass } from "@/app/components/authStyles";
 import { useVerifyEmail } from "@/lib/hooks/useAuth";
 import { getApiErrorMessage } from "@/lib/api";
 
