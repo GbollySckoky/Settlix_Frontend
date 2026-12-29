@@ -27,11 +27,14 @@ import type {
   LedgerJournal,
   LedgerListResponse,
   Merchant,
+  MerchantPaymentAttemptFilters,
+  MerchantPaymentAttemptsResponse,
   MerchantApiResponse,
   MerchantAnalyticsCurrency,
   MerchantAnalyticsFilters,
   MerchantAnalyticsResponse,
   MerchantInvitation,
+  MerchantInvitationsResponse,
   MerchantListResponse,
   MerchantMember,
   MerchantMembersResponse,
@@ -49,9 +52,13 @@ import type {
 
 export const ClientHttps = {
   signup: async (payload: SignupRequest) => {
-    const { data } = await api.post<AuthResponse>(MERCHANT_URL.signup, payload, {
-      headers: { Authorization: false },
-    });
+    const { data } = await api.post<AuthResponse>(
+      MERCHANT_URL.signup,
+      payload,
+      {
+        headers: { Authorization: false },
+      },
+    );
     return data;
   },
   resendVerification: async (payload: ResendVerificationRequest) => {
@@ -97,9 +104,12 @@ export const ClientHttps = {
     return data;
   },
   merchants: async (signal?: AbortSignal) => {
-    const { data } = await api.get<MerchantListResponse>(MERCHANT_URL.merchants, {
-      signal,
-    });
+    const { data } = await api.get<MerchantListResponse>(
+      MERCHANT_URL.merchants,
+      {
+        signal,
+      },
+    );
     return data;
   },
   merchant: async (merchantId: string, signal?: AbortSignal) => {
@@ -124,11 +134,42 @@ export const ClientHttps = {
     const params: Record<string, string> = {};
     if (filters.from) params.from = filters.from;
     if (filters.to) params.to = filters.to;
-    const { data } = await api.get<MerchantAnalyticsResponse | { data: MerchantAnalyticsCurrency[] }>(
-      MERCHANT_URL.analytics(merchantId),
+    const { data } = await api.get<
+      MerchantAnalyticsResponse | { data: MerchantAnalyticsCurrency[] }
+    >(MERCHANT_URL.analytics(merchantId), { params, signal });
+    return Array.isArray(data.data) ? data.data : (data.data.byCurrency ?? []);
+  },
+  merchantPaymentAttempts: async (
+    merchantId: string,
+    filters: MerchantPaymentAttemptFilters = {},
+    signal?: AbortSignal,
+  ) => {
+    const params: Record<string, string> = {
+      page: String(filters.page ?? 1),
+      limit: String(filters.limit ?? 20),
+    };
+    for (const key of ["status", "gateway", "from", "to"] as const) {
+      const value = filters[key];
+      if (value) params[key] = value;
+    }
+    const { data } = await api.get<MerchantPaymentAttemptsResponse>(
+      MERCHANT_URL.paymentAttempts(merchantId),
       { params, signal },
     );
-    return Array.isArray(data.data) ? data.data : data.data.byCurrency ?? [];
+    return data;
+  },
+  merchantPaymentAttemptHistory: async (
+    merchantId: string,
+    paymentId: string,
+    page = 1,
+    limit = 20,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantPaymentAttemptsResponse>(
+      MERCHANT_URL.paymentAttemptsForPayment(merchantId, paymentId),
+      { params: { page, limit }, signal },
+    );
+    return data;
   },
   createMerchant: async (payload: CreateMerchantRequest) => {
     const { data } = await api.post<MerchantApiResponse<Merchant>>(
@@ -137,17 +178,25 @@ export const ClientHttps = {
     );
     return data;
   },
-  updateMerchant: async (merchantId: string, payload: UpdateMerchantRequest) => {
+  updateMerchant: async (
+    merchantId: string,
+    payload: UpdateMerchantRequest,
+  ) => {
     const { data } = await api.patch<MerchantApiResponse<Merchant>>(
       MERCHANT_URL.merchant(merchantId),
       payload,
     );
     return data;
   },
-  merchantMembers: async (merchantId: string, signal?: AbortSignal) => {
+  merchantMembers: async (
+    merchantId: string,
+    page = 1,
+    limit = 20,
+    signal?: AbortSignal,
+  ) => {
     const { data } = await api.get<MerchantMembersResponse>(
       MERCHANT_URL.members(merchantId),
-      { signal },
+      { params: { page, limit }, signal },
     );
     return data;
   },
@@ -161,6 +210,27 @@ export const ClientHttps = {
     );
     return data;
   },
+  merchantInvitations: async (
+    merchantId: string,
+    page = 1,
+    limit = 20,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantInvitationsResponse>(
+      MERCHANT_URL.invitations(merchantId),
+      { params: { page, limit }, signal },
+    );
+    return data;
+  },
+  revokeMerchantInvitation: async (
+    merchantId: string,
+    invitationId: string,
+  ) => {
+    const { data } = await api.patch<MerchantApiResponse<unknown>>(
+      MERCHANT_URL.revokeInvitation(merchantId, invitationId),
+    );
+    return data;
+  },
   updateMerchantMemberRole: async ({
     merchantId,
     memberId,
@@ -169,6 +239,12 @@ export const ClientHttps = {
     const { data } = await api.patch<MerchantApiResponse<MerchantMember>>(
       MERCHANT_URL.memberRole(merchantId, memberId),
       { role },
+    );
+    return data;
+  },
+  removeMerchantMember: async (merchantId: string, memberId: string) => {
+    const { data } = await api.delete<MerchantApiResponse<unknown>>(
+      MERCHANT_URL.member(merchantId, memberId),
     );
     return data;
   },
@@ -192,7 +268,13 @@ export const ClientHttps = {
       limit: String(filters.limit ?? 20),
     };
 
-    for (const key of ["action", "actorId", "resourceId", "from", "to"] as const) {
+    for (const key of [
+      "action",
+      "actorId",
+      "resourceId",
+      "from",
+      "to",
+    ] as const) {
       const value = filters[key]?.trim();
       if (value) params[key] = value;
     }
@@ -244,7 +326,13 @@ export const ClientHttps = {
       limit: String(filters.limit ?? 20),
     };
 
-    for (const key of ["email", "phone", "search", "createdFrom", "createdTo"] as const) {
+    for (const key of [
+      "email",
+      "phone",
+      "search",
+      "createdFrom",
+      "createdTo",
+    ] as const) {
       const value = filters[key]?.trim();
       if (value) params[key] = value;
     }
@@ -284,45 +372,91 @@ export const ClientHttps = {
     );
     return data.data;
   },
-  registerProvider: async (merchantId: string, payload: RegisterProviderRequest) => {
+  registerProvider: async (
+    merchantId: string,
+    payload: RegisterProviderRequest,
+  ) => {
     const { data } = await api.post<MerchantApiResponse<MerchantProvider>>(
       MERCHANT_URL.providers(merchantId),
       payload,
     );
     return data;
   },
-  updateProviderStatus: async ({ merchantId, id, isActive }: UpdateProviderStatusRequest) => {
+  updateProviderStatus: async ({
+    merchantId,
+    id,
+    isActive,
+  }: UpdateProviderStatusRequest) => {
     const { data } = await api.patch<MerchantApiResponse<MerchantProvider>>(
       MERCHANT_URL.provider(merchantId, id),
       { isActive },
     );
     return data;
   },
-  createLedgerAccount: async (merchantId: string, payload: CreateLedgerAccountRequest) => {
+  createLedgerAccount: async (
+    merchantId: string,
+    payload: CreateLedgerAccountRequest,
+  ) => {
     const { data } = await api.post<MerchantApiResponse<LedgerAccount>>(
       MERCHANT_URL.ledgerAccounts(merchantId),
       payload,
     );
     return data;
   },
-  ledgerAccounts: async (merchantId: string, filters: LedgerFilters = {}, signal?: AbortSignal) => {
+  ledgerAccounts: async (
+    merchantId: string,
+    filters: LedgerFilters = {},
+    signal?: AbortSignal,
+  ) => {
     const { data } = await api.get<LedgerListResponse<LedgerAccount>>(
       MERCHANT_URL.ledgerAccounts(merchantId),
-      { params: { page: filters.page ?? 1, limit: filters.limit ?? 20, from: filters.from, to: filters.to }, signal },
+      {
+        params: {
+          page: filters.page ?? 1,
+          limit: filters.limit ?? 20,
+          from: filters.from,
+          to: filters.to,
+        },
+        signal,
+      },
     );
     return data;
   },
-  ledgerJournals: async (merchantId: string, filters: LedgerFilters = {}, signal?: AbortSignal) => {
+  ledgerJournals: async (
+    merchantId: string,
+    filters: LedgerFilters = {},
+    signal?: AbortSignal,
+  ) => {
     const { data } = await api.get<LedgerListResponse<LedgerJournal>>(
       MERCHANT_URL.ledgerJournals(merchantId),
-      { params: { page: filters.page ?? 1, limit: filters.limit ?? 20, from: filters.from, to: filters.to }, signal },
+      {
+        params: {
+          page: filters.page ?? 1,
+          limit: filters.limit ?? 20,
+          from: filters.from,
+          to: filters.to,
+        },
+        signal,
+      },
     );
     return data;
   },
-  ledgerEntries: async (merchantId: string, filters: LedgerFilters = {}, signal?: AbortSignal) => {
+  ledgerEntries: async (
+    merchantId: string,
+    filters: LedgerFilters = {},
+    signal?: AbortSignal,
+  ) => {
     const { data } = await api.get<LedgerListResponse<LedgerEntry>>(
       MERCHANT_URL.ledgerEntries(merchantId),
-      { params: { page: filters.page ?? 1, limit: filters.limit ?? 20, from: filters.from, to: filters.to }, signal },
+      {
+        params: {
+          page: filters.page ?? 1,
+          limit: filters.limit ?? 20,
+          from: filters.from,
+          to: filters.to,
+        },
+        signal,
+      },
     );
     return data;
   },
