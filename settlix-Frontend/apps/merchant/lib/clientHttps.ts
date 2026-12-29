@@ -12,6 +12,8 @@ import type {
 } from "@/lib/interfaces/auth-interface";
 import type {
   AcceptMerchantInvitationRequest,
+  CreateMerchantApiKeyRequest,
+  CreateMerchantApiKeyResponse,
   AuditLog,
   AuditLogFilters,
   AuditLogsResponse,
@@ -34,6 +36,7 @@ import type {
   MerchantPayment,
   MerchantPaymentsResponse,
   MerchantApiResponse,
+  MerchantApiKey,
   MerchantAnalyticsCurrency,
   MerchantAnalyticsFilters,
   MerchantAnalyticsResponse,
@@ -315,6 +318,29 @@ export const ClientHttps = {
     const { data } = await api.get<MerchantMembersResponse>(
       MERCHANT_URL.members(merchantId),
       { params: { page, limit }, signal },
+    );
+    return data;
+  },
+  merchantApiKeys: async (merchantId: string, signal?: AbortSignal) => {
+    const { data } = await api.get<MerchantApiResponse<MerchantApiKey[]>>(
+      MERCHANT_URL.apiKeys(merchantId),
+      { signal },
+    );
+    return data.data;
+  },
+  createMerchantApiKey: async (
+    merchantId: string,
+    payload: CreateMerchantApiKeyRequest,
+  ) => {
+    const { data } = await api.post<MerchantApiResponse<CreateMerchantApiKeyResponse>>(
+      MERCHANT_URL.apiKeys(merchantId),
+      payload,
+    );
+    return data.data;
+  },
+  revokeMerchantApiKey: async (merchantId: string, keyId: string) => {
+    const { data } = await api.delete<MerchantApiResponse<unknown>>(
+      MERCHANT_URL.apiKey(merchantId, keyId),
     );
     return data;
   },

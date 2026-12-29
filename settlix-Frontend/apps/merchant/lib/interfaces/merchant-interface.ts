@@ -55,6 +55,28 @@ export interface MerchantMe {
   role: MerchantMemberRole | number;
 }
 
+export type MerchantApiKeyEnvironment = "TEST" | "LIVE";
+
+export interface MerchantApiKey {
+  id: string;
+  name: string;
+  environment: MerchantApiKeyEnvironment;
+  keyPrefix?: string;
+  createdAt: string;
+  expiresAt: string | null;
+}
+
+export interface CreateMerchantApiKeyRequest {
+  name: string;
+  environment: MerchantApiKeyEnvironment;
+  expiresAt: string;
+}
+
+export interface CreateMerchantApiKeyResponse extends MerchantApiKey {
+  secret?: string;
+  key?: string;
+}
+
 export interface MerchantAnalyticsCurrency {
   currency: string;
   grossVolume: string | number;
