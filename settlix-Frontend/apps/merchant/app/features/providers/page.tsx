@@ -16,6 +16,7 @@ import {
   useVerifyMerchantProvider,
 } from "@/lib/hooks/useProviders";
 import type { MerchantMemberRole } from "@/lib/interfaces/merchant-interface";
+import { hasMerchantPermission } from "@/lib/permissions";
 
 const providerOptions = ["paystack", "flutterwave", "monnify"];
 const roles: MerchantMemberRole[] = [
@@ -48,7 +49,8 @@ export default function ProvidersPage() {
       ? roles[me.data.role]
       : me.data.role
     : undefined;
-  const canUpdateRouting = memberRole === "OWNER" || memberRole === "ADMIN";
+  const canManageProviders = hasMerchantPermission(memberRole, "providers.manage");
+  const canUpdateRouting = canManageProviders;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = {
@@ -74,7 +76,7 @@ export default function ProvidersPage() {
         </section>
       ) : (
         <>
-          <section className="rounded-xl border border-border bg-card p-4 shadow-xs">
+          {canManageProviders && <section className="rounded-xl border border-border bg-card p-4 shadow-xs">
             <h2 className="font-semibold">Register a payment provider</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               New providers are registered as inactive.
@@ -111,7 +113,7 @@ export default function ProvidersPage() {
                 {getApiErrorMessage(registerProvider.error)}
               </p>
             )}
-          </section>
+          </section>}
 
           <section className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
             <div
@@ -153,7 +155,8 @@ export default function ProvidersPage() {
                     ? verifyProvider.variables?.id
                     : undefined
                 }
-                canVerify={memberRole === "OWNER"}
+                canVerify={canManageProviders}
+                canManage={canManageProviders}
                 onRetry={() => void providers.refetch()}
                 onToggle={(item) =>
                   updateProviderStatus.mutate({

@@ -6,6 +6,8 @@ import { getApiErrorMessage } from "@/lib/api";
 import { useActiveMerchant } from "@/lib/hooks/useActiveMerchant";
 import { useCreateLedgerAccount, useLedger } from "@/lib/hooks/useLedger";
 import type { LedgerView } from "@/lib/interfaces/merchant-interface";
+import { hasMerchantPermission } from "@/lib/permissions";
+import { useMerchantMe } from "@/lib/hooks/useMerchantManagement";
 import LedgerTable from "./components/LedgerTable";
 
 const views: LedgerView[] = ["accounts", "entries", "journals"];
@@ -20,6 +22,8 @@ function dateTime(value: string) {
 
 export default function LedgerPage() {
   const { merchantId } = useActiveMerchant();
+  const membership = useMerchantMe(merchantId);
+  const canManageLedger = hasMerchantPermission(membership.data?.role, "ledger.manage");
   const [view, setView] = useState<LedgerView>("accounts");
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
@@ -127,7 +131,7 @@ export default function LedgerPage() {
             Financial ledger management for the selected merchant.
           </p>
         </div>
-        {merchantId && view === "accounts" && (
+        {merchantId && view === "accounts" && canManageLedger && (
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
@@ -187,7 +191,7 @@ export default function LedgerPage() {
         </section>
       )}
 
-      {createOpen && (
+      {createOpen && canManageLedger && (
         <div
           className="fixed inset-0 z-50 grid place-items-center bg-overlay/50 p-4"
           onMouseDown={(event) => {
