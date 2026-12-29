@@ -55,6 +55,12 @@ export const sideBarData: SidebarGroup[] = [
         href: "/reconciliation",
         icon: "M5 3h14v18H5z M8 11l3 3 5-6",
       },
+      {
+        title: "Ledger",
+        slug: "ledger",
+        href: "/ledger",
+        icon: "M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 19a2 2 0 0 1 2-2h14M9 8h6m-6 4h4",
+      },
     ],
   },
   {
