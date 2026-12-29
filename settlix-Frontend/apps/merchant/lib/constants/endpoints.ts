@@ -25,6 +25,9 @@ export const MERCHANT_URL = {
     `${merchant(merchantId)}/members/${encodeURIComponent(memberId)}/role`,
   member: (merchantId: Id, memberId: Id) =>
     `${merchant(merchantId)}/members/${encodeURIComponent(memberId)}`,
+  apiKeys: (merchantId: Id) => `${merchant(merchantId)}/api-keys`,
+  apiKey: (merchantId: Id, keyId: Id) =>
+    `${merchant(merchantId)}/api-keys/${encodeURIComponent(keyId)}`,
   invite: (merchantId: Id) => `${merchant(merchantId)}/invite`,
   invitations: (merchantId: Id) => `${merchant(merchantId)}/invitations`,
   acceptInvitation: "merchants/invitations/accept",

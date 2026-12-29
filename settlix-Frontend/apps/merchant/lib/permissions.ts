@@ -15,6 +15,7 @@ export type MerchantPermission =
   | "refunds.view"
   | "refunds.manage"
   | "webhooks.manage"
+  | "apiKeys.manage"
   | "auditLogs.view"
   | "settings.manage"
   | "members.manage";
@@ -23,7 +24,7 @@ const ownerPermissions: MerchantPermission[] = [
   "overview.view", "payments.view", "checkoutSessions.create", "customers.view", "providers.view",
   "providers.manage", "reconciliation.run", "ledger.view", "ledger.manage",
   "settlements.view", "settlements.manage", "refunds.view", "refunds.manage",
-  "webhooks.manage", "auditLogs.view", "settings.manage", "members.manage",
+  "webhooks.manage", "apiKeys.manage", "auditLogs.view", "settings.manage", "members.manage",
 ];
 
 const rolePermissions: Record<MerchantMemberRole, readonly MerchantPermission[]> = {
@@ -61,6 +62,7 @@ export function permissionForMerchantPath(pathname: string): MerchantPermission 
   if (/^\/settlements(?:\/|$)/.test(pathname)) return "settlements.view";
   if (/^\/refunds(?:\/|$)/.test(pathname)) return "refunds.view";
   if (/^\/webhooks(?:\/|$)/.test(pathname)) return "webhooks.manage";
+  if (/^\/api-keys(?:\/|$)/.test(pathname)) return "apiKeys.manage";
   if (/^\/audit-logs(?:\/|$)/.test(pathname)) return "auditLogs.view";
   if (/^\/settings(?:\/|$)/.test(pathname)) return "settings.manage";
   if (/^\/merchants(?:\/|$)/.test(pathname)) return "members.manage";

@@ -84,6 +84,12 @@ export const sideBarData: SidebarGroup[] = [
         icon: "M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18",
       },
       {
+        title: "API keys",
+        slug: "api-keys",
+        href: "/api-keys",
+        icon: "M7 14a5 5 0 1 1 4.58-3H22v4h-3v3h-3v-3h-4.42A5 5 0 0 1 7 14Z",
+      },
+      {
         title: "Audit logs",
         slug: "audit-logs",
         href: "/audit-logs",
