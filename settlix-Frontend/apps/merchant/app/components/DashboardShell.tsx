@@ -6,6 +6,9 @@ import Sidebar from "@/app/components/Sidebar";
 import Header from "@/app/components/Header";
 import { sideBarData } from "@/app/components/data";
 import { ActiveMerchantProvider } from "@/lib/hooks/useActiveMerchant";
+import { useActiveMerchant } from "@/lib/hooks/useActiveMerchant";
+import { useMerchantMe } from "@/lib/hooks/useMerchantManagement";
+import { hasMerchantPermission, permissionForMerchantPath } from "@/lib/permissions";
 
 const desktop = "(min-width: 768px)";
 
@@ -16,6 +19,30 @@ function subscribe(listener: () => void) {
 }
 
 const sidebarItems = sideBarData.flatMap(({ items }) => items);
+
+function AccessGuard({ pathname, children }: { pathname: string; children: ReactNode }) {
+  const { merchantId } = useActiveMerchant();
+  const membership = useMerchantMe(merchantId);
+  const permission = permissionForMerchantPath(pathname);
+
+  if (!merchantId || !permission) return children;
+  if (membership.isPending) {
+    return <div className="page-layout" role="status">Checking your merchant access…</div>;
+  }
+  if (!membership.data || !hasMerchantPermission(membership.data.role, permission)) {
+    return (
+      <section className="page-layout">
+        <div className="rounded-xl border border-border bg-card px-5 py-10 text-center shadow-xs">
+          <h1 className="text-lg font-semibold">Access unavailable</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Your role does not have access to this merchant page.
+          </p>
+        </div>
+      </section>
+    );
+  }
+  return children;
+}
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -73,7 +100,9 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             wide ? setCollapsed((value) => !value) : setMobileOpen((value) => !value)
           }
         />
-        <main>{children}</main>
+        <main><AccessGuard pathname={pathname}>
+          {children}
+        </AccessGuard></main>
       </div>
     </div>
     </ActiveMerchantProvider>
