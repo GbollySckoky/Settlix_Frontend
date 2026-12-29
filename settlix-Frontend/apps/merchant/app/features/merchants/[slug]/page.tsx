@@ -21,6 +21,7 @@ import {
   useInviteMerchantMember,
   useMerchant,
   useMerchantMembers,
+  useUpdateMerchantMemberRole,
 } from "@/lib/hooks/useMerchantManagement";
 import { useActiveMerchant } from "@/lib/hooks/useActiveMerchant";
 
@@ -43,6 +44,7 @@ export default function MerchantDetailFeature() {
   const merchant = useMerchant(merchantId);
   const members = useMerchantMembers(merchantId);
   const invite = useInviteMerchantMember(merchantId);
+  const updateMemberRole = useUpdateMerchantMemberRole(merchantId);
   const [inviteOpen, setInviteOpen] = useState(false);
 
   function submitInvite(event: FormEvent<HTMLFormElement>) {
@@ -57,6 +59,13 @@ export default function MerchantDetailFeature() {
       },
       { onSuccess: () => setInviteOpen(false) },
     );
+  }
+
+  function changeRole(memberId: string, role: string) {
+    updateMemberRole.mutate({
+      memberId,
+      role: role as Exclude<MerchantMemberRole, "OWNER">,
+    });
   }
 
   if (merchant.isPending) {
@@ -151,7 +160,24 @@ export default function MerchantDetailFeature() {
                     {member.email || "—"}
                   </span>
                 </TableCell>
-                <TableCell>{roleLabel(member.role)}</TableCell>
+                <TableCell>
+                  {roleLabel(member.role) === "OWNER" ? (
+                    <span className="text-sm font-medium">Owner</span>
+                  ) : (
+                    <select
+                      aria-label={`Role for ${member.email ?? member.userId ?? "member"}`}
+                      value={roleLabel(member.role)}
+                      disabled={updateMemberRole.isPending && updateMemberRole.variables?.memberId === member.id}
+                      onChange={(event) => changeRole(member.id, event.target.value)}
+                      className="h-8 max-w-full rounded-md border border-input bg-background px-2 text-xs font-medium outline-none focus:border-primary focus:ring-3 focus:ring-ring/10 disabled:opacity-60"
+                    >
+                      <option value="ADMIN">Admin</option>
+                      <option value="DEVELOPER">Developer</option>
+                      <option value="FINANCE">Finance</option>
+                      <option value="VIEWER">Viewer</option>
+                    </select>
+                  )}
+                </TableCell>
                 <TableCell>{joinedDate(member.createdAt)}</TableCell>
               </TableRow>
             ))}

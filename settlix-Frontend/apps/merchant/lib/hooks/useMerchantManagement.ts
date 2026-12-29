@@ -5,6 +5,8 @@ import { ClientHttps } from "@/lib/clientHttps";
 import type {
   CreateMerchantRequest,
   InviteMerchantMemberRequest,
+  UpdateMerchantRequest,
+  UpdateMerchantMemberRoleRequest,
 } from "@/lib/interfaces/merchant-interface";
 
 export function useMerchants() {
@@ -19,6 +21,15 @@ export function useMerchant(merchantId: string) {
   return useQuery({
     queryKey: ["merchants", "detail", merchantId],
     queryFn: ({ signal }) => ClientHttps.merchant(merchantId, signal),
+    enabled: Boolean(merchantId),
+    retry: false,
+  });
+}
+
+export function useMerchantMe(merchantId: string) {
+  return useQuery({
+    queryKey: ["merchants", "me", merchantId],
+    queryFn: ({ signal }) => ClientHttps.merchantMe(merchantId, signal),
     enabled: Boolean(merchantId),
     retry: false,
   });
@@ -48,6 +59,24 @@ export function useCreateMerchant() {
   });
 }
 
+export function useUpdateMerchant(merchantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["merchants", "update", merchantId],
+    mutationFn: (payload: UpdateMerchantRequest) =>
+      ClientHttps.updateMerchant(merchantId, payload),
+    retry: false,
+    onSuccess: async (response) => {
+      toast.success(response.message || "Merchant profile updated.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["merchants", "detail", merchantId] }),
+        queryClient.invalidateQueries({ queryKey: ["merchants", "list"] }),
+      ]);
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}
+
 export function useInviteMerchantMember(merchantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -65,6 +94,21 @@ export function useInviteMerchantMember(merchantId: string) {
           queryKey: ["merchants", "invitations", merchantId],
         }),
       ]);
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}
+
+export function useUpdateMerchantMemberRole(merchantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["merchants", "member-role", merchantId],
+    mutationFn: ({ memberId, role }: Omit<UpdateMerchantMemberRoleRequest, "merchantId">) =>
+      ClientHttps.updateMerchantMemberRole({ merchantId, memberId, role }),
+    retry: false,
+    onSuccess: async (response) => {
+      toast.success(response.message || "Member role updated.");
+      await queryClient.invalidateQueries({ queryKey: ["merchants", "members", merchantId] });
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   });

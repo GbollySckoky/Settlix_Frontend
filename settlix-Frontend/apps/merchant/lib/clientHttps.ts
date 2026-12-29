@@ -18,17 +18,33 @@ import type {
   CustomerDetails,
   CustomerFilters,
   CustomersResponse,
+  CreateLedgerAccountRequest,
   CreateMerchantRequest,
   InviteMerchantMemberInput,
+  LedgerAccount,
+  LedgerEntry,
+  LedgerFilters,
+  LedgerJournal,
+  LedgerListResponse,
   Merchant,
   MerchantApiResponse,
+  MerchantAnalyticsCurrency,
+  MerchantAnalyticsFilters,
+  MerchantAnalyticsResponse,
   MerchantInvitation,
   MerchantListResponse,
+  MerchantMember,
   MerchantMembersResponse,
+  MerchantMe,
   MerchantProvider,
   MerchantProvidersResponse,
   RegisterProviderRequest,
+  ReconciliationFilters,
+  ReconciliationRecord,
+  ReconciliationsResponse,
   UpdateProviderStatusRequest,
+  UpdateMerchantRequest,
+  UpdateMerchantMemberRoleRequest,
 } from "@/lib/interfaces/merchant-interface";
 
 export const ClientHttps = {
@@ -93,9 +109,37 @@ export const ClientHttps = {
     );
     return data.data;
   },
+  merchantMe: async (merchantId: string, signal?: AbortSignal) => {
+    const { data } = await api.get<MerchantApiResponse<MerchantMe>>(
+      MERCHANT_URL.me(merchantId),
+      { signal },
+    );
+    return data.data;
+  },
+  merchantAnalytics: async (
+    merchantId: string,
+    filters: MerchantAnalyticsFilters = {},
+    signal?: AbortSignal,
+  ) => {
+    const params: Record<string, string> = {};
+    if (filters.from) params.from = filters.from;
+    if (filters.to) params.to = filters.to;
+    const { data } = await api.get<MerchantAnalyticsResponse | { data: MerchantAnalyticsCurrency[] }>(
+      MERCHANT_URL.analytics(merchantId),
+      { params, signal },
+    );
+    return Array.isArray(data.data) ? data.data : data.data.byCurrency ?? [];
+  },
   createMerchant: async (payload: CreateMerchantRequest) => {
     const { data } = await api.post<MerchantApiResponse<Merchant>>(
       MERCHANT_URL.merchants,
+      payload,
+    );
+    return data;
+  },
+  updateMerchant: async (merchantId: string, payload: UpdateMerchantRequest) => {
+    const { data } = await api.patch<MerchantApiResponse<Merchant>>(
+      MERCHANT_URL.merchant(merchantId),
       payload,
     );
     return data;
@@ -114,6 +158,17 @@ export const ClientHttps = {
     const { data } = await api.post<MerchantApiResponse<MerchantInvitation>>(
       MERCHANT_URL.invite(merchantId),
       payload,
+    );
+    return data;
+  },
+  updateMerchantMemberRole: async ({
+    merchantId,
+    memberId,
+    role,
+  }: UpdateMerchantMemberRoleRequest) => {
+    const { data } = await api.patch<MerchantApiResponse<MerchantMember>>(
+      MERCHANT_URL.memberRole(merchantId, memberId),
+      { role },
     );
     return data;
   },
@@ -154,6 +209,30 @@ export const ClientHttps = {
       { signal },
     );
     return data.data;
+  },
+  reconciliations: async (
+    merchantId: string,
+    filters: ReconciliationFilters = {},
+    signal?: AbortSignal,
+  ) => {
+    const params: Record<string, string> = {
+      page: String(filters.page ?? 1),
+      limit: String(filters.limit ?? 20),
+    };
+    if (filters.paymentId?.trim()) params.paymentId = filters.paymentId.trim();
+    if (filters.outcome) params.outcome = filters.outcome;
+
+    const { data } = await api.get<ReconciliationsResponse>(
+      MERCHANT_URL.reconciliations(merchantId),
+      { params, signal },
+    );
+    return data;
+  },
+  reconcilePayment: async (merchantId: string, paymentId: string) => {
+    const { data } = await api.post<MerchantApiResponse<ReconciliationRecord>>(
+      MERCHANT_URL.reconciliation(merchantId, paymentId),
+    );
+    return data;
   },
   customers: async (
     merchantId: string,
@@ -216,6 +295,34 @@ export const ClientHttps = {
     const { data } = await api.patch<MerchantApiResponse<MerchantProvider>>(
       MERCHANT_URL.provider(merchantId, id),
       { isActive },
+    );
+    return data;
+  },
+  createLedgerAccount: async (merchantId: string, payload: CreateLedgerAccountRequest) => {
+    const { data } = await api.post<MerchantApiResponse<LedgerAccount>>(
+      MERCHANT_URL.ledgerAccounts(merchantId),
+      payload,
+    );
+    return data;
+  },
+  ledgerAccounts: async (merchantId: string, filters: LedgerFilters = {}, signal?: AbortSignal) => {
+    const { data } = await api.get<LedgerListResponse<LedgerAccount>>(
+      MERCHANT_URL.ledgerAccounts(merchantId),
+      { params: { page: filters.page ?? 1, limit: filters.limit ?? 20, from: filters.from, to: filters.to }, signal },
+    );
+    return data;
+  },
+  ledgerJournals: async (merchantId: string, filters: LedgerFilters = {}, signal?: AbortSignal) => {
+    const { data } = await api.get<LedgerListResponse<LedgerJournal>>(
+      MERCHANT_URL.ledgerJournals(merchantId),
+      { params: { page: filters.page ?? 1, limit: filters.limit ?? 20, from: filters.from, to: filters.to }, signal },
+    );
+    return data;
+  },
+  ledgerEntries: async (merchantId: string, filters: LedgerFilters = {}, signal?: AbortSignal) => {
+    const { data } = await api.get<LedgerListResponse<LedgerEntry>>(
+      MERCHANT_URL.ledgerEntries(merchantId),
+      { params: { page: filters.page ?? 1, limit: filters.limit ?? 20, from: filters.from, to: filters.to }, signal },
     );
     return data;
   },

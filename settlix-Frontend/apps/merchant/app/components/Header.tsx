@@ -1,6 +1,16 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useActiveMerchant } from "@/lib/hooks/useActiveMerchant";
+import { useMerchantMe } from "@/lib/hooks/useMerchantManagement";
+import type { MerchantMemberRole } from "@/lib/interfaces/merchant-interface";
+
+const roleNames: MerchantMemberRole[] = ["OWNER", "ADMIN", "DEVELOPER", "FINANCE", "VIEWER"];
+
+function formatRole(role: MerchantMemberRole | number) {
+  return typeof role === "number" ? roleNames[role] ?? `Role ${role}` : role;
+}
 
 function subscribe(listener: () => void) {
   window.addEventListener("online", listener);
@@ -22,6 +32,8 @@ export default function Header({
   onToggle: () => void;
   displayName?: string;
 }) {
+  const { merchantId } = useActiveMerchant();
+  const membership = useMerchantMe(merchantId);
   const online = useSyncExternalStore(
     subscribe,
     () => navigator.onLine,
@@ -84,11 +96,25 @@ export default function Header({
           >
             {initials || "M"}
           </span>
-          <span className="sr-only lg:not-sr-only">
-            <span className="block max-w-48 truncate">{displayName}</span>
-            <span className="mt-0.5 block text-[10px] text-muted-foreground">
-              Merchant
-            </span>
+          <span className="min-w-0 text-right">
+            <span className="hidden max-w-48 truncate lg:block">{displayName}</span>
+            {merchantId ? (
+              membership.isPending ? (
+                <Skeleton className="mt-1 h-3 w-16" />
+              ) : membership.data ? (
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                  {formatRole(membership.data.role)}
+                </span>
+              ) : (
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                  Role unavailable
+                </span>
+              )
+            ) : (
+              <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                Select merchant
+              </span>
+            )}
           </span>
         </div>
       </div>
