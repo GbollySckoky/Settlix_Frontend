@@ -20,6 +20,8 @@ import type {
   CustomersResponse,
   CreateLedgerAccountRequest,
   CreateMerchantRequest,
+  CreateMerchantSettlementRequest,
+  CreateMerchantRefundRequest,
   InviteMerchantMemberInput,
   LedgerAccount,
   LedgerEntry,
@@ -29,6 +31,8 @@ import type {
   Merchant,
   MerchantPaymentAttemptFilters,
   MerchantPaymentAttemptsResponse,
+  MerchantPayment,
+  MerchantPaymentsResponse,
   MerchantApiResponse,
   MerchantAnalyticsCurrency,
   MerchantAnalyticsFilters,
@@ -41,11 +45,21 @@ import type {
   MerchantMe,
   MerchantProvider,
   MerchantProvidersResponse,
+  MerchantRoutingProvider,
+  MerchantSettlementDetails,
+  MerchantSettlement,
+  MerchantSettlementsResponse,
+  MerchantRefund,
+  MerchantRefundDetails,
+  MerchantRefundsResponse,
   RegisterProviderRequest,
+  ReportMerchantSettlementReceiptRequest,
   ReconciliationFilters,
   ReconciliationRecord,
   ReconciliationsResponse,
   UpdateProviderStatusRequest,
+  VerifyMerchantProviderRequest,
+  UpdateMerchantRoutingRequest,
   UpdateMerchantRequest,
   UpdateMerchantMemberRoleRequest,
 } from "@/lib/interfaces/merchant-interface";
@@ -158,6 +172,29 @@ export const ClientHttps = {
     );
     return data;
   },
+  merchantPayments: async (
+    merchantId: string,
+    page = 1,
+    limit = 20,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantPaymentsResponse>(
+      MERCHANT_URL.payments(merchantId),
+      { params: { page, limit }, signal },
+    );
+    return data;
+  },
+  merchantPayment: async (
+    merchantId: string,
+    paymentId: string,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantApiResponse<MerchantPayment>>(
+      MERCHANT_URL.payment(merchantId, paymentId),
+      { signal },
+    );
+    return data.data;
+  },
   merchantPaymentAttemptHistory: async (
     merchantId: string,
     paymentId: string,
@@ -168,6 +205,87 @@ export const ClientHttps = {
     const { data } = await api.get<MerchantPaymentAttemptsResponse>(
       MERCHANT_URL.paymentAttemptsForPayment(merchantId, paymentId),
       { params: { page, limit }, signal },
+    );
+    return data;
+  },
+  merchantSettlements: async (
+    merchantId: string,
+    page = 1,
+    limit = 20,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantSettlementsResponse>(
+      MERCHANT_URL.settlements(merchantId),
+      { params: { page, limit }, signal },
+    );
+    return data;
+  },
+  merchantSettlement: async (
+    merchantId: string,
+    settlementId: string,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<
+      MerchantApiResponse<MerchantSettlementDetails>
+    >(MERCHANT_URL.settlement(merchantId, settlementId), { signal });
+    return data.data;
+  },
+  createMerchantSettlement: async (
+    merchantId: string,
+    payload: CreateMerchantSettlementRequest,
+  ) => {
+    const { data } = await api.post<MerchantApiResponse<MerchantSettlement>>(
+      MERCHANT_URL.settlements(merchantId),
+      payload,
+    );
+    return data;
+  },
+  reportMerchantSettlementReceipt: async (
+    merchantId: string,
+    settlementId: string,
+    payload: ReportMerchantSettlementReceiptRequest,
+  ) => {
+    const { data } = await api.patch<
+      MerchantApiResponse<MerchantSettlementDetails>
+    >(MERCHANT_URL.settlementReceipt(merchantId, settlementId), payload);
+    return data;
+  },
+  merchantRefunds: async (
+    merchantId: string,
+    page = 1,
+    limit = 20,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantRefundsResponse>(
+      MERCHANT_URL.refunds(merchantId),
+      { params: { page, limit }, signal },
+    );
+    return data;
+  },
+  merchantRefund: async (
+    merchantId: string,
+    refundId: string,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<MerchantApiResponse<MerchantRefundDetails>>(
+      MERCHANT_URL.refund(merchantId, refundId),
+      { signal },
+    );
+    return data.data;
+  },
+  createMerchantRefund: async (
+    merchantId: string,
+    payload: CreateMerchantRefundRequest,
+  ) => {
+    const { data } = await api.post<MerchantApiResponse<MerchantRefund>>(
+      MERCHANT_URL.refunds(merchantId),
+      payload,
+    );
+    return data;
+  },
+  refreshMerchantRefund: async (merchantId: string, refundId: string) => {
+    const { data } = await api.post<MerchantApiResponse<MerchantRefundDetails>>(
+      MERCHANT_URL.refreshRefund(merchantId, refundId),
     );
     return data;
   },
@@ -391,6 +509,37 @@ export const ClientHttps = {
       MERCHANT_URL.provider(merchantId, id),
       { isActive },
     );
+    return data;
+  },
+  verifyMerchantProvider: async ({
+    merchantId,
+    id,
+  }: VerifyMerchantProviderRequest) => {
+    const { data } = await api.post<MerchantApiResponse<MerchantProvider>>(
+      MERCHANT_URL.verifyProvider(merchantId, id),
+    );
+    return data;
+  },
+  merchantRouting: async (merchantId: string, signal?: AbortSignal) => {
+    const { data } = await api.get<{ data: MerchantRoutingProvider[] }>(
+      MERCHANT_URL.merchantRouting(merchantId),
+      { signal },
+    );
+    return data.data;
+  },
+  updateMerchantRouting: async ({
+    merchantId,
+    providerId,
+    priority,
+  }: UpdateMerchantRoutingRequest) => {
+    if (!Number.isInteger(priority) || priority < 1 || priority > 1000) {
+      throw new RangeError("Priority must be an integer from 1 to 1000.");
+    }
+    const { data } = await api.patch<
+      MerchantApiResponse<MerchantRoutingProvider>
+    >(MERCHANT_URL.merchantRoutingProvider(merchantId, providerId), {
+      priority,
+    });
     return data;
   },
   createLedgerAccount: async (

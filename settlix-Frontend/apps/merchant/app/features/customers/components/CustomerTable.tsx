@@ -11,7 +11,8 @@ import { CustomerRowsSkeleton } from "@/components/ui/CustomerSkeletons";
 import { getApiErrorMessage } from "@/lib/api";
 import type { CustomersResponse } from "@/lib/interfaces/merchant-interface";
 
-function formatDate(value: string) {
+function formatDate(value?: string | null) {
+  if (!value) return "—";
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "—"
@@ -57,8 +58,10 @@ export default function CustomerTable({
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
+              <TableHead>Phone</TableHead>
               <TableHead>Customer ID</TableHead>
               <TableHead>Created</TableHead>
+              <TableHead>Updated</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -81,17 +84,19 @@ export default function CustomerTable({
                       </Link>
                     </TableCell>
                     <TableCell>{customer.email || "—"}</TableCell>
+                    <TableCell>{customer.phone || "—"}</TableCell>
                     <TableCell className="font-mono text-xs">
                       {customer.id}
                     </TableCell>
                     <TableCell>{formatDate(customer.createdAt)}</TableCell>
+                    <TableCell>{formatDate(customer.updatedAt)}</TableCell>
                   </TableRow>
                 );
               })
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={4}
+                  colSpan={6}
                   className="py-10 text-center text-muted-foreground"
                 >
                   No customers found.

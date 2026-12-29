@@ -121,6 +121,126 @@ export interface MerchantPaymentAttemptsResponse {
   };
 }
 
+export interface MerchantPayment {
+  id: string;
+  merchantId: string;
+  customerId: string | null;
+  reference: string;
+  status: MerchantAttemptStatus;
+  amount: string;
+  currency: string;
+  paymentGateway: string;
+  paymentMethod: string | null;
+  metadata?: Record<string, unknown> | null;
+  paidAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MerchantPaymentsResponse {
+  success?: boolean;
+  data: MerchantPayment[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export type MerchantSettlementStatus =
+  "pending" | "reported_received" | "discrepancy";
+
+export interface MerchantSettlement {
+  id: string;
+  merchantId: string;
+  reference: string;
+  currency: string;
+  gateway: string;
+  grossAmount: string;
+  feeAmount: string;
+  netAmount: string;
+  receivedAmount: string | null;
+  status: MerchantSettlementStatus;
+  createdAt: string;
+  reportedAt?: string | null;
+  reportedById?: string | null;
+  createdById?: string;
+}
+
+export interface MerchantSettlementPayment {
+  id: string;
+  reference?: string;
+  amount?: string | number;
+  currency?: string;
+  status?: string;
+}
+
+export interface MerchantSettlementDetails extends MerchantSettlement {
+  payments?: MerchantSettlementPayment[];
+}
+
+export interface MerchantSettlementsResponse {
+  data: MerchantSettlement[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface CreateMerchantSettlementRequest {
+  reference: string;
+  paymentIds: string[];
+  feeAmount: string;
+}
+
+export interface ReportMerchantSettlementReceiptRequest {
+  receivedAmount: string;
+}
+
+export type MerchantRefundStatus =
+  "submitting" | "pending" | "processed" | "failed" | "unknown";
+
+export interface MerchantRefund {
+  id: string;
+  merchantId: string;
+  paymentId: string;
+  requestedById: string;
+  amount: string;
+  currency?: string;
+  gateway?: string;
+  status: MerchantRefundStatus;
+  createdAt: string;
+}
+
+export interface MerchantRefundDetails extends MerchantRefund {
+  reason: string;
+  attemptReference: string;
+  transactionReference: string | null;
+  providerRefundId: string | null;
+  updatedAt: string;
+}
+
+export interface MerchantRefundsResponse {
+  data: MerchantRefund[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface CreateMerchantRefundRequest {
+  paymentId: string;
+  amount: string;
+  reason: string;
+  idempotencyKey: string;
+}
+
 export interface MerchantInvitation extends InviteMerchantMemberRequest {
   id: string;
   merchantId: string;
@@ -236,12 +356,12 @@ export interface Customer {
   firstName: string;
   lastName: string;
   email: string;
+  phone: string | null;
   createdAt: string;
+  updatedAt: string;
 }
 
-export interface CustomerDetails extends Customer {
-  phone: string | null;
-}
+export type CustomerDetails = Customer;
 
 export interface CustomerFilters {
   page?: number;
@@ -254,6 +374,7 @@ export interface CustomerFilters {
 }
 
 export interface CustomersResponse {
+  success?: boolean;
   data: Customer[];
   pagination: {
     page: number;
@@ -268,7 +389,18 @@ export interface MerchantProvider {
   merchantId: string;
   provider: string;
   isActive: boolean;
+  isVerified: boolean;
   createdAt?: string;
+}
+
+export interface MerchantRoutingProvider extends MerchantProvider {
+  priority: number;
+}
+
+export interface UpdateMerchantRoutingRequest {
+  merchantId: string;
+  providerId: string;
+  priority: number;
 }
 
 export interface MerchantProvidersResponse {
@@ -283,6 +415,11 @@ export interface UpdateProviderStatusRequest {
   merchantId: string;
   id: string;
   isActive: boolean;
+}
+
+export interface VerifyMerchantProviderRequest {
+  merchantId: string;
+  id: string;
 }
 
 export type LedgerView = "accounts" | "entries" | "journals";

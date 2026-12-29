@@ -44,12 +44,6 @@ export const sideBarData: SidebarGroup[] = [
         icon: "M3 9l9-6 9 6z M6 12v6 M12 12v6 M18 12v6 M3 21h18",
       },
       {
-        title: "Routing",
-        slug: "routing",
-        href: "/routing",
-        icon: "M4 5h7V3l4 4-4 4V9H7v6 M20 19h-7v2l-4-4 4-4v2h4v-6",
-      },
-      {
         title: "Reconciliation",
         slug: "reconciliation",
         href: "/reconciliation",
@@ -60,6 +54,23 @@ export const sideBarData: SidebarGroup[] = [
         slug: "ledger",
         href: "/ledger",
         icon: "M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 19a2 2 0 0 1 2-2h14M9 8h6m-6 4h4",
+      },
+    ],
+  },
+  {
+    group: "Finance",
+    items: [
+      {
+        title: "Settlements",
+        slug: "settlements",
+        href: "/settlements",
+        icon: "M3 7h18M5 7V5h14v2M5 7v12h14V7M8 11h8m-8 4h5",
+      },
+      {
+        title: "Refunds",
+        slug: "refunds",
+        href: "/refunds",
+        icon: "M4 7h13a4 4 0 0 1 0 8H7m0 0 4-4m-4 4 4 4",
       },
     ],
   },
