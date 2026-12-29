@@ -35,10 +35,11 @@ export function useMerchantMe(merchantId: string) {
   });
 }
 
-export function useMerchantMembers(merchantId: string) {
+export function useMerchantMembers(merchantId: string, page = 1, limit = 20) {
   return useQuery({
-    queryKey: ["merchants", "members", merchantId],
-    queryFn: ({ signal }) => ClientHttps.merchantMembers(merchantId, signal),
+    queryKey: ["merchants", "members", merchantId, page, limit],
+    queryFn: ({ signal }) =>
+      ClientHttps.merchantMembers(merchantId, page, limit, signal),
     enabled: Boolean(merchantId),
     retry: false,
   });
@@ -69,7 +70,9 @@ export function useUpdateMerchant(merchantId: string) {
     onSuccess: async (response) => {
       toast.success(response.message || "Merchant profile updated.");
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["merchants", "detail", merchantId] }),
+        queryClient.invalidateQueries({
+          queryKey: ["merchants", "detail", merchantId],
+        }),
         queryClient.invalidateQueries({ queryKey: ["merchants", "list"] }),
       ]);
     },
@@ -99,16 +102,69 @@ export function useInviteMerchantMember(merchantId: string) {
   });
 }
 
+export function useMerchantInvitations(
+  merchantId: string,
+  page = 1,
+  limit = 20,
+) {
+  return useQuery({
+    queryKey: ["merchants", "invitations", merchantId, page, limit],
+    queryFn: ({ signal }) =>
+      ClientHttps.merchantInvitations(merchantId, page, limit, signal),
+    enabled: Boolean(merchantId),
+    retry: false,
+  });
+}
+
+export function useRevokeMerchantInvitation(merchantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["merchants", "revoke-invitation", merchantId],
+    mutationFn: (invitationId: string) =>
+      ClientHttps.revokeMerchantInvitation(merchantId, invitationId),
+    retry: false,
+    onSuccess: async (response) => {
+      toast.success(response.message || "Invitation revoked.");
+      await queryClient.invalidateQueries({
+        queryKey: ["merchants", "invitations", merchantId],
+      });
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}
+
 export function useUpdateMerchantMemberRole(merchantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["merchants", "member-role", merchantId],
-    mutationFn: ({ memberId, role }: Omit<UpdateMerchantMemberRoleRequest, "merchantId">) =>
+    mutationFn: ({
+      memberId,
+      role,
+    }: Omit<UpdateMerchantMemberRoleRequest, "merchantId">) =>
       ClientHttps.updateMerchantMemberRole({ merchantId, memberId, role }),
     retry: false,
     onSuccess: async (response) => {
       toast.success(response.message || "Member role updated.");
-      await queryClient.invalidateQueries({ queryKey: ["merchants", "members", merchantId] });
+      await queryClient.invalidateQueries({
+        queryKey: ["merchants", "members", merchantId],
+      });
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  });
+}
+
+export function useRemoveMerchantMember(merchantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["merchants", "remove-member", merchantId],
+    mutationFn: (memberId: string) =>
+      ClientHttps.removeMerchantMember(merchantId, memberId),
+    retry: false,
+    onSuccess: async (response) => {
+      toast.success(response.message || "Member removed from this merchant.");
+      await queryClient.invalidateQueries({
+        queryKey: ["merchants", "members", merchantId],
+      });
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   });

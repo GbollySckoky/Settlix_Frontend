@@ -19,11 +19,7 @@ export interface Merchant {
 }
 
 export type MerchantMemberRole =
-  | "OWNER"
-  | "ADMIN"
-  | "DEVELOPER"
-  | "FINANCE"
-  | "VIEWER";
+  "OWNER" | "ADMIN" | "DEVELOPER" | "FINANCE" | "VIEWER";
 
 export interface InviteMerchantMemberRequest {
   email: string;
@@ -74,7 +70,55 @@ export interface MerchantAnalyticsFilters {
 }
 
 export interface MerchantAnalyticsResponse {
-  data: MerchantAnalyticsCurrency[] | { byCurrency?: MerchantAnalyticsCurrency[] };
+  data:
+    MerchantAnalyticsCurrency[] | { byCurrency?: MerchantAnalyticsCurrency[] };
+}
+
+export type MerchantAttemptStatus =
+  | "initiated"
+  | "pending"
+  | "ongoing"
+  | "processing"
+  | "queued"
+  | "success"
+  | "failed"
+  | "declined"
+  | "abandoned"
+  | "reversed"
+  | "unknown";
+
+export interface MerchantPaymentAttempt {
+  id: string;
+  merchantId: string;
+  paymentId: string;
+  attemptNumber: number;
+  paymentGateway: string;
+  paymentMethod: string | null;
+  providerReference: string | null;
+  reference: string;
+  status: MerchantAttemptStatus;
+  failureCode: string | null;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+export interface MerchantPaymentAttemptFilters {
+  page?: number;
+  limit?: number;
+  status?: MerchantAttemptStatus;
+  gateway?: "paystack" | "flutterwave" | "monnify";
+  from?: string;
+  to?: string;
+}
+
+export interface MerchantPaymentAttemptsResponse {
+  data: MerchantPaymentAttempt[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 export interface MerchantInvitation extends InviteMerchantMemberRequest {
@@ -82,6 +126,16 @@ export interface MerchantInvitation extends InviteMerchantMemberRequest {
   merchantId: string;
   expiresAt?: string;
   createdAt?: string;
+}
+
+export interface MerchantInvitationsResponse {
+  data: MerchantInvitation[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 export interface AcceptMerchantInvitationRequest {
@@ -146,11 +200,7 @@ export interface AuditLogsResponse {
 }
 
 export type ReconciliationOutcome =
-  | "matched"
-  | "mismatch"
-  | "pending"
-  | "unavailable"
-  | "missing_attempt";
+  "matched" | "mismatch" | "pending" | "unavailable" | "missing_attempt";
 
 export interface ReconciliationRecord {
   id?: string;
