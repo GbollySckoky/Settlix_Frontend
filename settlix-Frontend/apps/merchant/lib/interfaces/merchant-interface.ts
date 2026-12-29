@@ -160,6 +160,24 @@ export interface MerchantPayment {
   updatedAt: string;
 }
 
+export interface CreateCheckoutSessionRequest {
+  amount: number;
+  currency: string;
+  reference: string;
+  idempotencyKey: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface CheckoutSessionResponse {
+  id?: string;
+  checkoutUrl?: string;
+  url?: string;
+  token?: string;
+  checkoutToken?: string;
+  expiresAt?: string;
+  [key: string]: unknown;
+}
+
 export interface MerchantPaymentsResponse {
   success?: boolean;
   data: MerchantPayment[];
