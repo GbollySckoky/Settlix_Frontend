@@ -6,6 +6,8 @@ export interface CreateMerchantRequest {
   country: string;
 }
 
+export type UpdateMerchantRequest = CreateMerchantRequest;
+
 export interface Merchant {
   id: string;
   businessName: string;
@@ -34,6 +36,12 @@ export interface InviteMerchantMemberInput extends InviteMerchantMemberRequest {
   merchantId: string;
 }
 
+export interface UpdateMerchantMemberRoleRequest {
+  merchantId: string;
+  memberId: string;
+  role: Exclude<MerchantMemberRole, "OWNER">;
+}
+
 export interface MerchantMember {
   id: string;
   merchantId: string;
@@ -43,6 +51,30 @@ export interface MerchantMember {
   lastName?: string;
   role: MerchantMemberRole | number;
   createdAt?: string;
+}
+
+export interface MerchantMe {
+  merchantId?: string;
+  userId?: string;
+  role: MerchantMemberRole | number;
+}
+
+export interface MerchantAnalyticsCurrency {
+  currency: string;
+  grossVolume: string | number;
+  statusCounts?: Record<string, number>;
+  countsByStatus?: Record<string, number>;
+  counts?: Record<string, number>;
+  [status: string]: unknown;
+}
+
+export interface MerchantAnalyticsFilters {
+  from?: string;
+  to?: string;
+}
+
+export interface MerchantAnalyticsResponse {
+  data: MerchantAnalyticsCurrency[] | { byCurrency?: MerchantAnalyticsCurrency[] };
 }
 
 export interface MerchantInvitation extends InviteMerchantMemberRequest {
@@ -113,6 +145,41 @@ export interface AuditLogsResponse {
   };
 }
 
+export type ReconciliationOutcome =
+  | "matched"
+  | "mismatch"
+  | "pending"
+  | "unavailable"
+  | "missing_attempt";
+
+export interface ReconciliationRecord {
+  id?: string;
+  merchantId?: string;
+  paymentId: string;
+  outcome: ReconciliationOutcome | string;
+  data?: unknown;
+  gateway?: string | null;
+  checkedAt?: string;
+  createdAt?: string;
+}
+
+export interface ReconciliationFilters {
+  page?: number;
+  limit?: number;
+  paymentId?: string;
+  outcome?: ReconciliationOutcome | "";
+}
+
+export interface ReconciliationsResponse {
+  data: ReconciliationRecord[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
 export interface Customer {
   id: string;
   merchantId: string;
@@ -166,4 +233,62 @@ export interface UpdateProviderStatusRequest {
   merchantId: string;
   id: string;
   isActive: boolean;
+}
+
+export type LedgerView = "accounts" | "entries" | "journals";
+
+interface LedgerRecord {
+  id: string;
+  merchantId: string;
+  createdAt: string;
+}
+
+export interface LedgerAccount extends LedgerRecord {
+  merchantProviderId: string | null;
+  name: string;
+  code: string;
+  type: string;
+  currency: string;
+  isActive: boolean;
+}
+
+export interface LedgerEntry extends LedgerRecord {
+  journalEntryId: string;
+  ledgerAccountId: string;
+  amount: string;
+  direction: string;
+  description: string | null;
+}
+
+export interface LedgerJournal extends LedgerRecord {
+  paymentId: string | null;
+  reference: string;
+  type: string;
+  currency: string;
+  description: string;
+}
+
+export interface LedgerFilters {
+  page?: number;
+  limit?: number;
+  from?: string;
+  to?: string;
+}
+
+export interface LedgerListResponse<T> {
+  data: T[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface CreateLedgerAccountRequest {
+  name: string;
+  code: string;
+  type: string;
+  currency: string;
+  merchantProviderId?: string | null;
 }

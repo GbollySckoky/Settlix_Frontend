@@ -26,16 +26,20 @@ function formatDate(value?: string) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-GB", { dateStyle: "medium" });
 }
 
+
 export default function ProvidersPage() {
   const { merchantId } = useActiveMerchant();
   const providers = useProviders();
   const registerProvider = useRegisterProvider();
   const updateProviderStatus = useUpdateProviderStatus();
-  const [provider, setProvider] = useState(providerOptions[0]);
+  const [provider, setProvider] = useState('');
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    registerProvider.mutate({ provider });
+    const data = {
+      provider: provider
+    }
+    registerProvider.mutate(data);
   }
 
   if (providers.isPending && merchantId) return <ProviderPageSkeleton />;
