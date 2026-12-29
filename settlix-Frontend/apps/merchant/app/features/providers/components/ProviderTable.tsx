@@ -28,6 +28,7 @@ export default function ProviderTable({
   pendingId,
   verifyingId,
   canVerify,
+  canManage,
   onRetry,
   onToggle,
   onVerify,
@@ -38,6 +39,7 @@ export default function ProviderTable({
   pendingId?: string;
   verifyingId?: string;
   canVerify: boolean;
+  canManage: boolean;
   onRetry: () => void;
   onToggle: (provider: MerchantProvider) => void;
   onVerify: (provider: MerchantProvider) => void;
@@ -143,7 +145,7 @@ export default function ProviderTable({
               <TableHead>Verification</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Registered</TableHead>
-              <TableHead className="text-right">Action</TableHead>
+              {canManage && <TableHead className="text-right">Action</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -196,7 +198,7 @@ export default function ProviderTable({
                       </span>
                     </TableCell>
                     <TableCell>{formatDate(item.createdAt)}</TableCell>
-                    <TableCell className="text-right">
+                    {canManage && <TableCell className="text-right">
                       <button
                         type="button"
                         disabled={
@@ -218,7 +220,7 @@ export default function ProviderTable({
                               ? "Disable"
                               : "Enable"}
                       </button>
-                    </TableCell>
+                    </TableCell>}
                   </TableRow>
                 );
               })

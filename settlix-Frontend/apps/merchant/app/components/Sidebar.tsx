@@ -6,10 +6,13 @@ import { MerchantLogo } from "@/app/components/MerchantLogo";
 import { sideBarData } from "@/app/components/data";
 import { useMerchants } from "@/lib/hooks/useMerchantManagement";
 import { useActiveMerchant } from "@/lib/hooks/useActiveMerchant";
+import { useMerchantMe } from "@/lib/hooks/useMerchantManagement";
+import { hasMerchantPermission, permissionForMerchantPath } from "@/lib/permissions";
 
 export default function Sidebar({ activeSection }: { activeSection: string }) {
   const merchants = useMerchants();
   const { merchantId, selectMerchant } = useActiveMerchant();
+  const membership = useMerchantMe(merchantId);
   const [selectorOpen, setSelectorOpen] = useState(false);
   const activeMerchant = merchants.data?.data.find(({ id }) => id === merchantId);
 
@@ -67,13 +70,19 @@ export default function Sidebar({ activeSection }: { activeSection: string }) {
       </div>
 
       <nav aria-label="Merchant" className="mt-7 space-y-7">
-        {sideBarData.map(({ group, items }) => (
+        {sideBarData.map(({ group, items }) => {
+          const visibleItems = items.filter(({ href }) => {
+            const permission = permissionForMerchantPath(href);
+            return !merchantId || !permission || hasMerchantPermission(membership.data?.role, permission);
+          });
+          if (!visibleItems.length) return null;
+          return (
           <section key={group}>
             <h2 className="mb-2 px-3 text-[11px] font-semibold leading-4 tracking-[0.12em] text-sidebar-muted uppercase">
               {group}
             </h2>
             <ul className="space-y-1">
-              {items.map(({ title, slug, href, icon }) => {
+              {visibleItems.map(({ title, slug, href, icon }) => {
                 const active = activeSection === slug;
                 return (
                   <li key={slug}>
@@ -106,7 +115,8 @@ export default function Sidebar({ activeSection }: { activeSection: string }) {
               })}
             </ul>
           </section>
-        ))}
+          );
+        })}
       </nav>
     </aside>
   );
