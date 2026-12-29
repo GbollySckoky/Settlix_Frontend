@@ -33,23 +33,31 @@ export const MERCHANT_URL = {
 
   // Merchant activity and analytics
   analytics: (merchantId: Id) => `${merchant(merchantId)}/analytics`,
-  paymentAttempts: (merchantId: Id) => `${merchant(merchantId)}/payment-attempts`,
+  paymentAttempts: (merchantId: Id) =>
+    `${merchant(merchantId)}/payment-attempts`,
   paymentAttemptsForPayment: (merchantId: Id, paymentId: Id) =>
     `${merchant(merchantId)}/payments/${encodeURIComponent(paymentId)}/attempts`,
 
   // Customers and gateway providers
   customers: (merchantId: Id) => `${merchant(merchantId)}/customers`,
-  customerByEmail: (merchantId: Id) => `${merchant(merchantId)}/customers/by-email`,
+  customerByEmail: (merchantId: Id) =>
+    `${merchant(merchantId)}/customers/by-email`,
   customer: (merchantId: Id, customerId: Id) =>
     `${merchant(merchantId)}/customers/${encodeURIComponent(customerId)}`,
   providers: (merchantId: Id) => `${merchant(merchantId)}/providers`,
   provider: (merchantId: Id, providerId: Id) =>
     `${merchant(merchantId)}/providers/${encodeURIComponent(providerId)}`,
+  verifyProvider: (merchantId: Id, providerId: Id) =>
+    `${merchant(merchantId)}/providers/${encodeURIComponent(providerId)}/verify`,
+  merchantRouting: (merchantId: Id) => `${merchant(merchantId)}/routing`,
+  merchantRoutingProvider: (merchantId: Id, providerId: Id) =>
+    `${merchant(merchantId)}/routing/${encodeURIComponent(providerId)}`,
 
   // Payments
   checkoutSessions: (merchantId: Id) =>
     `${merchant(merchantId)}/payments/checkout-sessions`,
-  initializePayment: (merchantId: Id) => `${merchant(merchantId)}/payments/initialize`,
+  initializePayment: (merchantId: Id) =>
+    `${merchant(merchantId)}/payments/initialize`,
   retryPayment: (merchantId: Id) => `${merchant(merchantId)}/payments/retry`,
   verifyPayment: (merchantId: Id) => `${merchant(merchantId)}/payments/verify`,
   paymentStatus: (merchantId: Id) => `${merchant(merchantId)}/payments/status`,
@@ -72,7 +80,8 @@ export const MERCHANT_URL = {
     `${merchant(merchantId)}/refunds/${encodeURIComponent(refundId)}/refresh`,
 
   // Reconciliation, audit history, and ledger
-  reconciliations: (merchantId: Id) => `${merchant(merchantId)}/reconciliations`,
+  reconciliations: (merchantId: Id) =>
+    `${merchant(merchantId)}/reconciliations`,
   reconciliation: (merchantId: Id, paymentId: Id) =>
     `${merchant(merchantId)}/reconciliations/${encodeURIComponent(paymentId)}`,
   auditLogs: (merchantId: Id) => `${merchant(merchantId)}/audit-logs`,

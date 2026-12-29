@@ -4,7 +4,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 export function CustomerRowsSkeleton() {
   return Array.from({ length: 6 }, (_, index) => (
     <TableRow aria-hidden="true" key={index}>
-      {["w-36", "w-44", "w-32", "w-28"].map((width, cell) => (
+      {["w-36", "w-44", "w-32", "w-32", "w-28", "w-28"].map((width, cell) => (
         <TableCell key={cell} className="py-4">
           <Skeleton className={`h-4 ${width}`} />
         </TableCell>
@@ -26,14 +26,14 @@ export function CustomerListSkeleton() {
           <Skeleton className="h-10 w-24" />
         </div>
         <div className="overflow-hidden rounded-lg border border-border">
-          <div className="grid grid-cols-5 gap-3 border-b border-border bg-muted px-3 py-3">
-          {Array.from({ length: 4 }, (_, index) => (
+          <div className="grid grid-cols-6 gap-3 border-b border-border bg-muted px-3 py-3">
+            {Array.from({ length: 6 }, (_, index) => (
               <Skeleton key={index} className="h-4 w-20 max-w-full" />
             ))}
           </div>
           {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="grid grid-cols-5 gap-3 border-b border-border px-3 py-4 last:border-0">
-              {Array.from({ length: 4 }, (_, cell) => (
+            <div key={index} className="grid grid-cols-6 gap-3 border-b border-border px-3 py-4 last:border-0">
+              {Array.from({ length: 6 }, (_, cell) => (
                 <Skeleton key={cell} className="h-4 w-28 max-w-full" />
               ))}
             </div>
