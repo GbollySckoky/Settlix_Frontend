@@ -8,8 +8,9 @@ import CheckoutPaymentForm from "./CheckoutPaymentForm";
 import CheckoutStatusPanel from "./CheckoutStatusPanel";
 import styles from "../app/page.module.css";
 import type { CheckoutCustomer, PaymentGateway } from "../lib/checkout-api";
-import { readCheckoutSession } from "../lib/checkout-session";
+import { formatCheckoutAmount, readCheckoutSession } from "../lib/checkout-session";
 import { useCheckoutFlow } from "../hooks/useCheckoutFlow";
+import { useSecondsLeft } from "../hooks/useSecondsLeft";
 
 const gatewayReturnParams = ["return", "reference", "trxref", "transaction_id", "status"];
 
@@ -27,7 +28,7 @@ export default function CheckoutPageClient() {
   const [retryFormOpen, setRetryFormOpen] = useState(false);
   const [customerForRetry, setCustomerForRetry] = useState<CheckoutCustomer | null>(null);
   const flow = useCheckoutFlow({ merchantId, checkoutToken, returnedFromGateway });
-  const expired = session.expiresAt !== undefined && session.expiresAt <= Date.now();
+  const secondsLeft = useSecondsLeft(session.expiresAt);
 
   function handlePayment(customer: CheckoutCustomer, gateway: PaymentGateway) {
     setCustomerForRetry(customer);
@@ -38,9 +39,14 @@ export default function CheckoutPageClient() {
     void flow.initializePayment(customer, gateway);
   }
 
-  const processing = ["submitting", "verifying", "pending"].includes(flow.state);
+  // "ready" after a gateway return means the check is about to start.
+  const processing = ["submitting", "verifying", "pending"].includes(flow.state) ||
+    (returnedFromGateway && flow.state === "ready");
   const showGatewayError = flow.state === "error" && returnedFromGateway;
   const showFailure = flow.state === "failed" && !retryFormOpen;
+  const showForm = flow.state !== "success" && !processing && !showGatewayError && !showFailure;
+  // Only block new payments: someone back from the provider must still see their result.
+  const expired = secondsLeft === 0 && showForm;
 
   return (
     <main className={styles.page}>
@@ -57,7 +63,7 @@ export default function CheckoutPageClient() {
         </section>
       ) : (
         <div className={styles.checkoutGrid}>
-          <CheckoutOrderSummary session={session} />
+          <CheckoutOrderSummary session={session} secondsLeft={showForm ? secondsLeft : undefined} />
           <section className={styles.formCard}>
             {flow.state === "success" ? (
               <CheckoutStatusPanel
@@ -98,6 +104,9 @@ export default function CheckoutPageClient() {
             ) : (
               <CheckoutPaymentForm
                 isRetry={flow.state === "failed" || retryFormOpen}
+                amountLabel={session.amount && session.currency
+                  ? formatCheckoutAmount(session.amount, session.currency)
+                  : undefined}
                 error={flow.error}
                 initialCustomer={customerForRetry}
                 onSubmit={handlePayment}

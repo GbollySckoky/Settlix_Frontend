@@ -23,10 +23,7 @@ export default function CheckoutStatusPanel({
         <span className={`${styles.resultIcon} ${styles.successIcon}`} aria-hidden="true">✓</span>
         <p className={styles.eyebrow}>PAYMENT STATUS</p>
         <h2>Payment confirmed</h2>
-        <p>Your payment was successful. You can return to the merchant.</p>
-        <button className={styles.primaryButton} type="button" onClick={() => window.history.back()}>
-          Return to merchant
-        </button>
+        <p>Your payment was successful. You can close this page.</p>
       </div>
     );
   }
