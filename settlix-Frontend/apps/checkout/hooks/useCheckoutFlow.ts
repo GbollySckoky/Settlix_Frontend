@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
 import {
   checkoutRedirectUrl,
   getCheckoutPaymentStatus,
@@ -48,9 +49,11 @@ export function useCheckoutFlow({
     if (isSuccessfulPayment(nextStatus)) {
       clearPendingCheckoutAttempt();
       setState("success");
+      notify("success", "Payment confirmed.");
     } else if (isFailedPayment(nextStatus)) {
       clearPendingCheckoutAttempt();
       setState("failed");
+      notify("error", "Payment wasn’t completed. Please try again.");
     } else {
       setState("pending");
     }
@@ -94,7 +97,9 @@ export function useCheckoutFlow({
       followRedirectOrStatus(response);
     } catch (requestError) {
       setState("error");
-      setError(errorMessage(requestError));
+      const message = errorMessage(requestError);
+      setError(message);
+      notify("error", message);
     }
   }, [checkoutToken, followRedirectOrStatus, merchantId]);
 
@@ -113,7 +118,9 @@ export function useCheckoutFlow({
       followRedirectOrStatus(response);
     } catch (requestError) {
       setState("failed");
-      setError(errorMessage(requestError));
+      const message = errorMessage(requestError);
+      setError(message);
+      notify("error", message);
     }
   }, [checkoutToken, followRedirectOrStatus, merchantId]);
 
@@ -122,7 +129,9 @@ export function useCheckoutFlow({
     try {
       await checkSavedStatus();
     } catch (requestError) {
-      setError(errorMessage(requestError));
+      const message = errorMessage(requestError);
+      setError(message);
+      notify("error", message);
     }
   }, [checkSavedStatus]);
 
@@ -153,12 +162,18 @@ export function useCheckoutFlow({
       } catch (requestError) {
         if (!active) return;
         setState("error");
-        setError(errorMessage(requestError));
+        const message = errorMessage(requestError);
+        setError(message);
+        notify("error", message);
       }
     }
 
     void verifyAndReadStatus();
-    return () => { active = false; };
+    return () => {
+      active = false;
+      // Let a remount (React Strict Mode) start the check again.
+      handledReturnToken.current = "";
+    };
   }, [checkSavedStatus, checkoutToken, merchantId, returnedFromGateway]);
 
   return {
@@ -176,6 +191,11 @@ function errorMessage(error: unknown) {
   return error instanceof Error
     ? error.message
     : "We couldn’t complete that payment request.";
+}
+
+// Using the message as the ID stops repeated status checks from stacking the same toast.
+function notify(type: "success" | "error", message: string) {
+  toast[type](message, { toastId: message });
 }
 
 function wait(milliseconds: number) {

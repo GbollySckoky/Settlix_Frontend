@@ -15,7 +15,7 @@ export function readCheckoutSession(token: string): CheckoutSessionDetails {
     const base64 = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
     const json = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
     const claims = JSON.parse(json) as Record<string, unknown>;
-    const data = objectValue(claims.data) ?? objectValue(claims.session) ?? claims;
+    const data = objectValue(claims.order) ?? objectValue(claims.data) ?? objectValue(claims.session) ?? claims;
     const amount = Number(data.amount);
 
     return {
@@ -45,6 +45,10 @@ export function formatCheckoutAmount(amount?: number, currency?: string) {
   } catch {
     return `${currency} ${amount.toLocaleString()}`;
   }
+}
+
+export function formatTimeLeft(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 export function isSuccessfulPayment(status: string) {
