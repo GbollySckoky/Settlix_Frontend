@@ -2,13 +2,21 @@ import { useState, type FormEvent } from "react";
 import styles from "../app/page.module.css";
 import type { CheckoutCustomer, PaymentGateway } from "../lib/checkout-api";
 
+const gateways: { value: PaymentGateway; label: string }[] = [
+  { value: "paystack", label: "Paystack" },
+  { value: "flutterwave", label: "Flutterwave" },
+  { value: "monnify", label: "Monnify" },
+];
+
 export default function CheckoutPaymentForm({
   isRetry,
+  amountLabel,
   error,
   initialCustomer,
   onSubmit,
 }: {
   isRetry: boolean;
+  amountLabel?: string;
   error: string;
   initialCustomer: CheckoutCustomer | null;
   onSubmit: (customer: CheckoutCustomer, gateway: PaymentGateway) => void;
@@ -58,18 +66,27 @@ export default function CheckoutPaymentForm({
           <input name="phone" type="tel" autoComplete="tel" required defaultValue={initialCustomer?.phone} placeholder="+234 801 234 5678" />
         </label>
         {!isRetry && (
-          <label>
-            Payment provider
-            <select value={gateway} onChange={(event) => setGateway(event.target.value as PaymentGateway)}>
-              <option value="paystack">Paystack</option>
-              <option value="flutterwave">Flutterwave</option>
-              <option value="monnify">Monnify</option>
-            </select>
-          </label>
+          <fieldset className={styles.providers}>
+            <legend>Payment provider</legend>
+            <div className={styles.providerOptions}>
+              {gateways.map(({ value, label }) => (
+                <label key={value} className={styles.providerOption}>
+                  <input
+                    type="radio"
+                    name="gateway"
+                    value={value}
+                    checked={gateway === value}
+                    onChange={() => setGateway(value)}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         )}
         {error && <p className={styles.errorText} role="alert">{error}</p>}
         <button className={styles.primaryButton} type="submit">
-          {isRetry ? "Retry payment" : "Continue to payment"}
+          {amountLabel ? `Pay ${amountLabel}` : isRetry ? "Retry payment" : "Continue to payment"}
         </button>
       </form>
       <p className={styles.terms}>By continuing, you agree to complete this payment with the selected provider.</p>

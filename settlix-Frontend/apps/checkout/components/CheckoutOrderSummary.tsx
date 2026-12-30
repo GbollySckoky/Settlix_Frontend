@@ -1,7 +1,13 @@
 import styles from "../app/page.module.css";
-import { formatCheckoutAmount, type CheckoutSessionDetails } from "../lib/checkout-session";
+import { formatCheckoutAmount, formatTimeLeft, type CheckoutSessionDetails } from "../lib/checkout-session";
 
-export default function CheckoutOrderSummary({ session }: { session: CheckoutSessionDetails }) {
+export default function CheckoutOrderSummary({
+  session,
+  secondsLeft,
+}: {
+  session: CheckoutSessionDetails;
+  secondsLeft?: number;
+}) {
   const merchantName = session.merchantName ?? "Merchant";
 
   return (
@@ -21,13 +27,15 @@ export default function CheckoutOrderSummary({ session }: { session: CheckoutSes
           Reference <span>{session.reference}</span>
         </p>
       )}
-      <div className={styles.expiryNote}>
-        <span aria-hidden="true">◷</span>
-        This checkout link is valid for 15 minutes.
-      </div>
+      {secondsLeft !== undefined && (
+        <div className={styles.expiryNote}>
+          <span aria-hidden="true">◷</span>
+          <p>This link expires in <strong>{formatTimeLeft(secondsLeft)}</strong></p>
+        </div>
+      )}
       <div className={styles.securityNote}>
         <span aria-hidden="true">✓</span>
-        <p>Your payment details are handled securely by the selected payment provider.</p>
+        <p>You’ll enter your card details on the payment provider’s own page, not here.</p>
       </div>
     </section>
   );
