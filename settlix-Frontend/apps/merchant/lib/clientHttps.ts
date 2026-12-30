@@ -12,10 +12,10 @@ import type {
 } from "@/lib/interfaces/auth-interface";
 import type {
   AcceptMerchantInvitationRequest,
+  CheckoutSessionResponse,
+  CreateCheckoutSessionRequest,
   CreateMerchantApiKeyRequest,
   CreateMerchantApiKeyResponse,
-  CreateCheckoutSessionRequest,
-  CheckoutSessionResponse,
   AuditLog,
   AuditLogFilters,
   AuditLogsResponse,

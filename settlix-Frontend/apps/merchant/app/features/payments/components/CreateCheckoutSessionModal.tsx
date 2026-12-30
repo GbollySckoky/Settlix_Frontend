@@ -2,20 +2,19 @@
 
 import { useState, type FormEvent } from "react";
 import { getApiErrorMessage } from "@/lib/api";
+import { useActiveMerchant } from "@/lib/hooks/useActiveMerchant";
 import { useCreateCheckoutSession } from "@/lib/hooks/useCheckoutSessions";
 import type { CheckoutSessionResponse } from "@/lib/interfaces/merchant-interface";
 
-function responseUrl(response: CheckoutSessionResponse) {
-  return response.checkoutUrl ?? response.url;
+function checkoutUrl(response: CheckoutSessionResponse) {
+  return response.checkoutUrl ?? response.checkoutSessionUrl ?? response.checkoutLink ?? response.url;
 }
 
-export default function CreateCheckoutSessionModal({
-  onClose,
-}: {
-  onClose: () => void;
-}) {
+export default function CreateCheckoutSessionModal({ onClose }: { onClose: () => void }) {
+  const { merchantId } = useActiveMerchant();
   const createSession = useCreateCheckoutSession();
   const [created, setCreated] = useState<CheckoutSessionResponse | null>(null);
+  const [createdLink, setCreatedLink] = useState("");
   const [copied, setCopied] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -31,14 +30,33 @@ export default function CreateCheckoutSessionModal({
         ...(orderId ? { metadata: { orderId } } : {}),
       });
       setCreated(result);
+      setCreatedLink("");
+      const returnedUrl = checkoutUrl(result);
+      const token = result.checkoutToken ?? result.guestToken ?? result.token;
+      const checkoutBase = process.env.NEXT_PUBLIC_CHECKOUT_URL ??
+        (window.location.hostname === "localhost" ? "http://localhost:3300/checkout" : "");
+      if (returnedUrl || (token && checkoutBase)) {
+        try {
+          const link = new URL(returnedUrl || checkoutBase, checkoutBase || window.location.origin);
+          if (!link.searchParams.has("merchantId") && !link.searchParams.has("merchant_id")) {
+            link.searchParams.set("merchantId", merchantId);
+          }
+          if (token && !link.searchParams.has("checkoutToken") && !link.searchParams.has("token") && !link.searchParams.has("guestToken")) {
+            link.searchParams.set("checkoutToken", token);
+          }
+          setCreatedLink(link.toString());
+        } catch {
+          setCreatedLink(returnedUrl ?? "");
+        }
+      }
     } catch {
-      // Keep the form open so the owner or admin can retry the request.
+      // Leave the entered order details available for correction or retry.
     }
   }
 
-  async function copyUrl(url: string) {
+  async function copyUrl(value: string) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(value);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -46,7 +64,7 @@ export default function CreateCheckoutSessionModal({
     }
   }
 
-  const url = created ? responseUrl(created) : undefined;
+  const url = createdLink || undefined;
 
   return (
     <div
@@ -69,8 +87,8 @@ export default function CreateCheckoutSessionModal({
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {created
-                ? "Share the checkout link with your customer. It expires after 15 minutes."
-                : "Set the order amount and reference. The customer enters their contact details in checkout."}
+                ? "Share this 15-minute checkout link with your customer."
+                : "Set the agreed amount for this booking or order. The customer will enter their contact details in checkout."}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="cursor-pointer rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground">✕</button>
@@ -96,9 +114,7 @@ export default function CreateCheckoutSessionModal({
                 <p className="text-xs text-muted-foreground">The API returned a token without a checkout URL.</p>
               </div>
             ) : (
-              <p role="alert" className="rounded-lg border border-warning/40 bg-warning-bg p-3 text-sm text-warning">
-                Session created, but the response did not include a checkout URL or token. Check the API response before closing this window.
-              </p>
+              <p role="alert" className="rounded-lg border border-warning/40 bg-warning-bg p-3 text-sm text-warning">Session created, but the response did not include a checkout URL or token.</p>
             )}
             {created.expiresAt && <p className="text-xs text-muted-foreground">Expires {new Date(created.expiresAt).toLocaleString()}</p>}
             {created.id && <p className="text-xs text-muted-foreground">Session ID: <code>{created.id}</code></p>}
@@ -115,15 +131,15 @@ export default function CreateCheckoutSessionModal({
               <input name="currency" required minLength={3} maxLength={3} pattern="[A-Za-z]{3}" defaultValue="NGN" className="h-10 rounded-lg border border-input bg-background px-3 text-sm uppercase" />
             </label>
             <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
-              Order reference
-              <input name="reference" required maxLength={120} placeholder="PAY-123456" className="h-10 rounded-lg border border-input bg-background px-3 text-sm" />
+              Booking or order reference
+              <input name="reference" required maxLength={120} placeholder="BOOKING-123456" className="h-10 rounded-lg border border-input bg-background px-3 text-sm" />
             </label>
             <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
               Order ID <span className="font-normal text-muted-foreground">(optional metadata)</span>
               <input name="orderId" maxLength={120} placeholder="42" className="h-10 rounded-lg border border-input bg-background px-3 text-sm" />
             </label>
             <p className="text-xs text-muted-foreground sm:col-span-2">
-              A unique idempotency key is generated for this request. Keep secrets and sensitive customer data out of metadata.
+              Each checkout session expires after 15 minutes. Keep secrets and sensitive customer data out of metadata.
             </p>
             {createSession.error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{getApiErrorMessage(createSession.error)}</p>}
             <div className="flex justify-end gap-2 sm:col-span-2">

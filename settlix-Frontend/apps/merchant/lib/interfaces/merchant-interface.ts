@@ -55,6 +55,27 @@ export interface MerchantMe {
   role: MerchantMemberRole | number;
 }
 
+export interface CreateCheckoutSessionRequest {
+  amount: number;
+  currency: string;
+  reference: string;
+  idempotencyKey: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface CheckoutSessionResponse {
+  id?: string;
+  checkoutUrl?: string;
+  checkoutSessionUrl?: string;
+  checkoutLink?: string;
+  url?: string;
+  token?: string;
+  guestToken?: string;
+  checkoutToken?: string;
+  expiresAt?: string;
+  [key: string]: unknown;
+}
+
 export type MerchantApiKeyEnvironment = "TEST" | "LIVE";
 
 export interface MerchantApiKey {
@@ -158,24 +179,6 @@ export interface MerchantPayment {
   expiresAt: string | null;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface CreateCheckoutSessionRequest {
-  amount: number;
-  currency: string;
-  reference: string;
-  idempotencyKey: string;
-  metadata?: Record<string, unknown>;
-}
-
-export interface CheckoutSessionResponse {
-  id?: string;
-  checkoutUrl?: string;
-  url?: string;
-  token?: string;
-  checkoutToken?: string;
-  expiresAt?: string;
-  [key: string]: unknown;
 }
 
 export interface MerchantPaymentsResponse {
