@@ -12,6 +12,8 @@ import type {
 } from "@/lib/interfaces/auth-interface";
 import type {
   AcceptMerchantInvitationRequest,
+  CheckoutSessionResponse,
+  CreateCheckoutSessionRequest,
   CreateMerchantApiKeyRequest,
   CreateMerchantApiKeyResponse,
   AuditLog,
@@ -186,6 +188,16 @@ export const ClientHttps = {
       { params: { page, limit }, signal },
     );
     return data;
+  },
+  createCheckoutSession: async (
+    merchantId: string,
+    payload: CreateCheckoutSessionRequest,
+  ) => {
+    const { data } = await api.post<MerchantApiResponse<CheckoutSessionResponse>>(
+      MERCHANT_URL.checkoutSessions(merchantId),
+      payload,
+    );
+    return data.data;
   },
   merchantPayment: async (
     merchantId: string,
