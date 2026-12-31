@@ -9,7 +9,7 @@ import useLogin from "@/lib/hook/useLogin";
 
 function Wordmark() {
   return (
-    <div className="flex items-center gap-2.5 text-[26px] font-bold tracking-tight">
+    <div className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
       <Logo />
       Settlix
     </div>
